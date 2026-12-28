@@ -180,7 +180,8 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
         guard ready else{return}
         if op=="stop" {cancelActive();return}
         guard (body["token"] as? String)==scopeToken else{status("info","Folder aktif telah berubah. Pilih ulang item.");return}
-        if running{return}
+        // Browsing the current index is safe while the work queue is busy.
+        if running && !["finder","preview","csv"].contains(op){return}
         if op=="modulesPick"{chooseProjects();return}
         if op=="modulesTrash",let ids=body["ids"] as? [String]{cleanModules(ids);return}
         if op=="modulesFinder",let id=body["id"] as? String{revealModule(id);return}
@@ -256,7 +257,13 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
                 }
             default:return
             }
-        }catch{running=false;status("finish",error.localizedDescription)}
+        } catch {
+            if ["finder","preview","csv"].contains(op) {
+                status("info",error.localizedDescription)
+            } else {
+                running=false;status("finish",error.localizedDescription)
+            }
+        }
     }
     func persist(){UserDefaults.standard.set(Array(originalGone),forKey:storeKey)}
     func preview(_ u:URL){

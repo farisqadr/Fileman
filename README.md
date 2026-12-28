@@ -2,7 +2,7 @@
 
 **Pengelola duplikat untuk macOS.** Pindai folder di Mac atau disk eksternal, bandingkan file, lalu pilih salinan yang ingin dipertahankan. Seluruh proses berlangsung di Mac Anda.
 
-**Versi 2.3** · macOS 13+ · Swift, AppKit & WebKit · Antarmuka Bahasa Indonesia
+**Versi 2.4** · macOS 13+ · Swift, AppKit & WebKit · Antarmuka Bahasa Indonesia
 
 [Instalasi](#instalasi) · [Panduan cepat](#panduan-cepat) · [Keamanan file](#keamanan-file) · [Pengembangan](#pengembangan) · [Kontribusi](#kontribusi)
 
@@ -18,6 +18,14 @@
 | Set media | Kelompokkan file IMG_ berdasarkan nama dan folder. Pilih efek, hasil edit, atau file asli secara terpisah. |
 | Penghapusan selektif | Centang baris lintas halaman, pilih sisi yang akan dihapus, lalu periksa daftar sebelum memindahkan file ke Sampah. |
 | Aksesibilitas | Jeda animasi tanpa menghentikan pekerjaan. Antarmuka juga mengikuti pengaturan Kurangi Gerakan di macOS. |
+
+## Progres di dalam halaman
+
+![Robot Fileman memeriksa folder, menyapu dokumen, memotongnya dengan laser dan membuangnya ke Sampah](docs/progres.gif)
+
+Selama pemindaian atau pembersihan, Anda tetap dapat menggulir, mencari, berpindah tab, serta menggunakan Finder dan Preview. Panah di ujung panel meringkas progres. Tombol jeda hanya mengatur animasi. Gunakan **Hentikan** untuk menghentikan pekerjaan yang tersisa.
+
+Animasi laser hanyalah ilustrasi. Fileman memindahkan file ke Sampah setelah konfirmasi dan tidak menghancurkan isinya.
 
 ## Instalasi
 
@@ -45,6 +53,12 @@ Skrip merakit antarmuka di dalam bundel aplikasi, membuat checksum, mengompilasi
 ![Contoh perbandingan salinan di Unduhan dan acuan di Arsip dengan satu baris tercentang](docs/duplikat.png)
 
 *Tangkapan layar memakai data contoh. Aplikasi hasil build dimulai dengan indeks kosong.*
+
+### Membuka folder
+
+Di tab **Folder**, klik ikon panah di sebelah ikon Finder untuk melihat isi folder di Fileman. Pencarian dan penghapusan per kategori mengikuti batas folder tersebut beserta subfoldernya. Baris **File di akar** hanya menampilkan file langsung di lokasi awal. Gunakan panah kembali untuk memulihkan pencarian dan halaman sebelumnya.
+
+![Daftar folder dengan tombol Finder dan Lihat isi folder berdampingan](docs/folder.png)
 
 ### Cakupan pilihan
 

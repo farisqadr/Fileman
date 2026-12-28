@@ -1,0 +1,89 @@
+/* All phases share one in-flow region and preserve scroll and keyboard focus. */
+#activity {
+ --cycle:3.2s;
+ position:sticky;top:6px;z-index:5;
+ display:grid;grid-template-columns:clamp(178px,22vw,260px) minmax(0,1fr) auto;
+ padding:8px 22px 8px 12px;align-items:center;gap:clamp(16px,2vw,32px);
+ margin:16px 0 22px;border:1px solid #393754;border-radius:20px;
+ background:radial-gradient(ellipse 300px 135px at 125px 60%,#292545,transparent),#111118;
+ box-shadow:0 10px 26px #05050b35;
+}
+#activity .scene{width:100%;display:block;overflow:visible}
+.phaseLine,.activityActions{display:flex;align-items:center;gap:12px}
+.phaseLine{justify-content:space-between}
+#phaseTitle{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+#phaseCount{font-variant-numeric:tabular-nums;font-size:14px;color:#dfdcff}
+#phaseInfo{color:#bcbac8;font-size:13px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#track{height:5px;overflow:hidden;background:#32313c;border-radius:9px;margin:12px 0 10px}
+#track div{height:100%;width:var(--done,100%);background:linear-gradient(90deg,#7354fd,#aa8cff,#53e4f2);transition:width .3s;border-radius:inherit}
+#track:not([aria-valuenow]) div{width:40%;animation:reading 1.7s ease-in-out infinite}
+.activityActions{gap:8px}
+.activityActions button{display:inline-flex;align-items:center;justify-content:center;border-radius:24px;padding:0;width:42px;min-height:42px;background:#1c1a28;border:1px solid #36344b}
+#stop{width:auto;gap:6px;padding:0 14px;color:#ffc4c9}
+#fold{background:transparent;border:0;color:#b8b5ce}
+#activity.done{position:relative;top:0}
+#activity.folded{grid-template-columns:minmax(0,1fr) auto;padding:8px 16px;gap:16px}
+#activity.folded :is(.scene,#phaseInfo,.motion){display:none}
+#activity.folded #track{margin:6px 0 0;height:3px}
+#activity.folded #fold svg{transform:rotate(180deg)}
+#activity.folded #phaseTitle{font-size:14px}
+.busy #view{scroll-margin-top:166px}
+#activity:not([data-phase=clean]) .cleanup,#activity[data-phase=clean] .analysis{display:none}
+.bot{animation:botHover 2.1s ease-in-out infinite}
+.helmet{transform-origin:72px 59px;animation:head 2.1s ease-in-out infinite}
+.eyes{transform-origin:80px 39px;animation:blink 3.6s infinite}
+.cape{transform-origin:57px 67px;animation:flutter 1.45s ease-in-out infinite alternate}
+.inspect{transform-origin:85px 74px;animation:inspect 2.8s ease-in-out infinite}
+.scanRay{animation:scanRay 2.8s ease-in-out infinite}
+.leaves{animation:lift 2.8s ease-in-out infinite}
+.verified{transform-origin:239px 42px;animation:approve 2.8s infinite}
+#activity[data-phase=clean] .bot{animation:lean var(--cycle) ease-in-out infinite}
+#activity[data-phase=clean] .helmet{animation:aim var(--cycle) ease-in-out infinite}
+.broom{transform-origin:111px 74px;animation:brush var(--cycle) ease-in-out infinite}
+.pages{animation:pages var(--cycle) ease-in-out infinite}
+.beamShot{opacity:0;animation:laser var(--cycle) linear infinite}
+.lid{transform-origin:269px 68px;animation:lid var(--cycle) ease-in-out infinite}
+.bit{opacity:0;transform-origin:175px 97px;animation:toss var(--cycle) linear infinite}
+.bit.a{--x:25px;--y:-65px;--spin:166deg}
+.bit.b{--x:38px;--y:-52px;--spin:245deg;animation-delay:.11s}
+.bit.c{--x:22px;--y:-55px;--spin:-185deg;animation-delay:.19s}
+.bit.d{--x:35px;--y:-73px;--spin:-230deg;animation-delay:.04s}
+@keyframes botHover{50%{transform:translateY(-6px)}}
+@keyframes head{0%,100%{transform:rotate(3deg)}50%{transform:rotate(12deg)}}
+@keyframes blink{0%,21%,27%,100%{transform:scaleY(1)}24%{transform:scaleY(.09)}}
+@keyframes flutter{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+@keyframes inspect{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(24deg)}}
+@keyframes scanRay{0%,100%{opacity:0}10%,66%{opacity:1}0%,6%{transform:translateY(-4px)}64%,80%{transform:translateY(82px)}81%,96%{opacity:0}}
+@keyframes lift{0%,100%{transform:translateY(25px)}19%,69%{transform:translateY(-7px)}}
+@keyframes approve{0%,60%,98%,100%{opacity:0;transform:scale(.3)}68%{opacity:1;transform:scale(1.15)}74%,88%{opacity:1;transform:scale(1)}}
+@keyframes reading{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+/* Sweep, short beam, fragments following separate arcs and a closing lid. */
+@keyframes lean{0%,100%{transform:translateY(-2px)}12%{transform:translateX(-3px)}31%,40%{transform:translate(15px,4px)}47%{transform:translate(-4px,1px)}72%{transform:translateY(-6px)}}
+@keyframes aim{0%,100%{transform:rotate(0)}28%,52%{transform:rotate(12deg)}70%{transform:rotate(-8deg)}}
+@keyframes brush{0%,91%,100%{transform:rotate(8deg);opacity:0}8%,15%{opacity:1;transform:rotate(18deg)}31%{transform:rotate(-39deg);opacity:1}38%,90%{opacity:0;transform:rotate(-24deg)}}
+@keyframes pages{0%{opacity:1;transform:none}16%{transform:none}31%{transform:translate(41px,-6px)}38%,49%{opacity:1;transform:translateX(37px)}51%,85%{opacity:0;transform:translateX(37px)}86%{opacity:0;transform:translate(0,-16px)}100%{opacity:1;transform:none}}
+@keyframes laser{0%,40%,56%,100%{opacity:0}44%,52%{opacity:1}}
+@keyframes toss{0%,49%{opacity:0;transform:none}50%{opacity:1;transform:none}59%{transform:translate(var(--x),var(--y)) rotate(var(--spin)) scale(.92)}65%{transform:translate(53px,-62px) rotate(260deg) scale(.76)}72%{opacity:1;transform:translate(70px,-31px) rotate(345deg) scale(.58)}75%,100%{opacity:0;transform:translate(70px,-20px) rotate(380deg) scale(.15)}}
+@keyframes lid{0%,45%,86%,100%{transform:none}57%,77%{transform:rotate(99deg)}82%{transform:rotate(-4deg)}84%{transform:rotate(8deg)}}
+@media(max-width:850px){
+ #activity{padding:8px 12px;gap:12px;grid-template-columns:155px minmax(0,1fr) auto}
+ #stop{width:42px;padding:0}
+ #stop span{display:none}
+ .activityActions{gap:4px}
+ #phaseInfo{font-size:12px}
+ #phaseTitle{font-size:15px}
+}
+@media(max-width:620px){
+ #activity{grid-template-columns:125px minmax(0,1fr) auto;padding:10px;gap:10px}
+ #activity .motion{display:none}
+ #activity .scene{width:128px}
+ .phaseLine{gap:4px}
+ #phaseTitle{font-size:14px}
+ #phaseCount{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #activity .motion{display:none}
+ #track:not([aria-valuenow]) div{width:100%;opacity:.6}
+ .scanRay{transform:translateY(34px)}
+ .broom{transform:rotate(4deg)}
+}

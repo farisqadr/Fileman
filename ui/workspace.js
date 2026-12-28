@@ -31,11 +31,11 @@ function initWorkspace(){
  };
  initShortcuts();
  $('help').onclick=()=>$('guide').showModal();
- $('home').onclick=()=>{if(!running)showHome(true)};
+ $('home').onclick=()=>showHome(true);
  $('resume').onclick=()=>showHome(false);
  $('startVerify').onchange=()=>$('verify').checked=$('startVerify').checked;
  $('startScan').onclick=()=>quickScan(null);
- $('activity').oncancel=e=>e.preventDefault();
+ $('fold').onclick=()=>foldActivity(!$('activity').classList.contains('folded'));
  $('stop').onclick=()=>{
   if(!native||$('stop').disabled)return;
   $('stop').disabled=true;$('phaseTitle').textContent='Menghentikan proses…';
@@ -66,27 +66,76 @@ function emptyAction(action){
  else if(action==='files'||action==='guard')choose(action==='guard'?4:2);
  else $(action).click();
 }
-function showActivity({kind,msg,phase,percent}){
- const dialog=$('activity');
- const step=phase||(kind==='scanning'?'read':'clean');
- const titles={read:'Memindai folder',hash:'Membandingkan file',index:'Menyusun indeks',clean:'Membersihkan pilihan',restore:'Memeriksa pemulihan'};
- if(!dialog.open){
-  if($('guide').open)$('guide').close();
-  $('notice').hidden=true;$('stop').disabled=false;
-  dialog.showModal();
+function foldActivity(folded){
+ $('activity').classList.toggle('folded',folded);
+ const button=$('fold');
+ button.title=folded?'Perluas progres':'Ringkas progres';
+ button.setAttribute('aria-label',button.title);
+ button.setAttribute('aria-expanded',String(!folded));
+}
+// Fast jobs can finish before the first paint. Let the first cycle finish
+// beside the result, without holding up navigation or another job.
+let activityStart=0,settleTimer;
+function hideActivity(){
+ clearTimeout(settleTimer);
+ $('activity').hidden=true;
+ $('activity').classList.remove('done');
+}
+function endActivity({kind,msg='',ids=[],completed}){
+ const panel=$('activity');
+ const clean=panel.dataset.phase==='clean';
+ const success=completed||kind==='switched'||(kind==='finish'&&ids.length>0);
+ const left=(clean?3200:2450)-(performance.now()-activityStart);
+ if(panel.hidden||!success||left<350||$('stop').disabled||panel.classList.contains('folded')||
+    msg.includes('\n')||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('ace-paused')){
+  hideActivity();return false
  }
- dialog.dataset.phase=step;
+ panel.classList.add('done');
+ $('phaseTitle').textContent=clean?'Pembersihan selesai':'Hasil pemindaian';
+ $('phaseInfo').textContent=msg||$('cap').textContent;
+ $('phaseInfo').title=$('phaseInfo').textContent;
+ $('stop').hidden=true;
+ $('track').setAttribute('aria-valuenow','100');
+ $('track').style.setProperty('--done','100%');
+ $('phaseCount').textContent='100%';
+ clearTimeout(settleTimer);
+ settleTimer=setTimeout(hideActivity,left);
+ return true;
+}
+function showActivity({kind,msg,phase,percent}){
+ const panel=$('activity');
+ const step=phase||(kind==='scanning'?'read':'clean');
+ const titles={read:'Memindai folder',hash:'Membandingkan file',index:'Menyusun indeks',clean:'Memindahkan ke Sampah',restore:'Memeriksa pemulihan'};
+ if(panel.hidden||panel.classList.contains('done')){
+  hideActivity();
+  activityStart=performance.now();
+  $('notice').hidden=true;$('stop').disabled=false;
+  foldActivity(false);
+  panel.hidden=false;
+ }
+ panel.dataset.phase=step;
  if(!$('stop').disabled)$('phaseTitle').textContent=titles[step];
  $('phaseInfo').textContent=msg;
+ $('phaseInfo').title=msg;
  $('stop').hidden=step==='index';
  const measured=Number.isFinite(percent);
  if(measured){
   $('track').setAttribute('aria-valuenow',String(percent));
   $('track').style.setProperty('--done',percent+'%');
  }else $('track').removeAttribute('aria-valuenow');
- $('phaseCount').textContent=measured?percent+'%':step==='read'?'Membaca isi folder…':step==='index'?'Hampir selesai…':'Sedang diproses…';
+ $('phaseCount').textContent=measured?percent+'%':'';
 }
 
+function paperStack(name,variant=''){
+ const extension=name.split('.').pop().toLowerCase();
+ const kind=variant||(/^(jpg|jpeg|png|heic|heif|gif|webp|tiff?|avif|svg|bmp)$/.test(extension)?'photo':
+  /^(mp4|avi|mov|mkv|webm|m4v)$/.test(extension)?'movie':
+  /^(aac|mp3|flac|wav|m4a|ogg)$/.test(extension)?'sound':
+  /^(zip|rar|tar|gz|7z|dmg)$/.test(extension)?'package':
+  /^(xlsx?|csv|numbers|ods)$/.test(extension)?'table':extension==='pdf'?'pdf':'document');
+ const glyph=({photo:'imageIcon',movie:'video',sound:'audio',package:'archive',table:'sheet',folder:'folderIcon'})[kind]||'lines';
+ return '<span class="paperStack '+kind+'" aria-hidden="true"><i></i><i></i><i>'+icon(glyph)+'</i></span>';
+}
 const icon=name=>'<svg aria-hidden="true" class="ico"><use href="#'+name+'"/></svg>';
 let nextTab=null,moduleRows=[],moduleIssues=0;
 const modulePicks=new Set();
@@ -144,7 +193,7 @@ function updateModuleTab(){
  $('moduleTab').innerHTML=icon('cube')+'node_modules · '+fmt(moduleRows.length);
 }
 function installModules(rows,issues){
- displayStatus({kind:'idle',msg:''});
+ displayStatus({kind:'idle',msg:fmt(rows.length)+' folder node_modules',completed:true});
  setModules(rows,issues);openModules();
 }
 function openModules(){
@@ -154,7 +203,7 @@ function openModules(){
  renderModules();window.scrollTo(0,0);
 }
 function finishModules(ids,message){
- displayStatus({kind:'idle',msg:message});
+ displayStatus({kind:'idle',msg:message,completed:ids.length>0&&!message.includes('gagal')});
  const gone=new Set(ids);
  moduleRows=moduleRows.filter(row=>!gone.has(row.id));
  modulePicks.clear();updateModuleTab();renderModules();

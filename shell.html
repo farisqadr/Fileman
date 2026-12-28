@@ -47,18 +47,27 @@ details{border-top:1px solid var(--rule);padding:15px 0;color:var(--sub);font-si
 <aside id="bridge" hidden><span>Untuk memindai dan mengelola file, gunakan aplikasi Mac.</span><button id="launch">Buka aplikasi Mac</button></aside>
 <div id="load" role="status">Membuka indeks lokal…</div>
 <section id="app" hidden>
-<div class="hero"><div><div class="cap" id="cap"></div><h1>Indeks penyimpanan</h1><p id="intro"></p></div><aside id="capacity"></aside></div>
+<div class="hero">
+ <div class="overview"><span id="collection" aria-hidden="true"></span>
+  <div><strong id="cap"></strong><p id="intro"></p><div id="liveNotes" hidden></div></div>
+ </div>
+ <aside id="capacity"></aside>
+</div>
 <nav aria-label="Bagian indeks" id="tabs"></nav>
-<section id="view"><div class="head"><h2 id="title"></h2><a id="csv" class="small" download></a></div>
-<details class="tips"><summary>Petunjuk</summary><p id="hint"></p></details>
+<section id="view"><div class="head">
+ <button id="folderReturn" hidden title="Kembali ke daftar folder" aria-label="Kembali ke daftar folder"><svg class="ico"><use href="#arrow"/></svg></button>
+ <h2 id="title"></h2><span id="sum" aria-live="polite"></span>
+ <a id="csv" class="small" download></a><div class="row" id="pages1"></div>
+</div>
+
 <div class="filters">
-<label>Cari nama atau lokasi<input id="q" type="search" placeholder="Ketik nama file atau folder" autocomplete="off"></label>
-<label id="catLabel">Kategori<select id="category"></select></label>
-<label id="areaLabel">Folder utama<select id="area"></select></label>
-<label>Urutkan<select id="order"><option value="big">Terbesar dahulu</option><option value="small">Terkecil dahulu</option><option value="az">Nama A–Z</option></select></label>
-<button id="reset">Atur ulang</button></div>
+<label class="searchbox"><svg class="ico"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Cari nama atau lokasi" placeholder="Cari file atau folder" autocomplete="off"></label>
+<label id="catLabel"><select aria-label="Kategori" id="category"></select></label>
+<label id="areaLabel"><select aria-label="Folder utama" id="area"></select></label>
+<label><select aria-label="Urutkan" id="order"><option value="big">Terbesar dahulu</option><option value="small">Terkecil dahulu</option><option value="az">Nama A–Z</option></select></label>
+<button id="reset" title="Atur ulang filter" aria-label="Atur ulang filter"><svg class="ico"><path d="M4 4v6h6M4 10a8 8 0 1 1 1.7 7"/></svg></button></div>
 <section id="targetBar" hidden>
-<strong>File yang dihapus</strong>
+<strong>Hapus</strong>
 <div class="targetOptions">
 <label><input name="target" id="copies" type="radio" checked>Salinan</label>
 <label><input name="target" id="references" type="radio">Acuan simpan</label>
@@ -66,7 +75,7 @@ details{border-top:1px solid var(--rule);padding:15px 0;color:var(--sub);font-si
 <span id="targetNote"></span>
 </section>
 <div id="cmdbar"><button class="trash" id="trashChecked" disabled>Hapus tercentang</button><button id="resetChecked" hidden>Kosongkan pilihan</button><button class="trash" id="bulk" disabled>Hapus semua di kategori</button><span id="scope" class="small"></span><button id="refresh" hidden>Periksa pemulihan</button></div>
-<div class="toolbar"><span id="sum" aria-live="polite"></span><div class="row" id="pages1"></div></div>
+
 <div id="results"></div><div class="end"><span id="range"></span><div class="row" id="pages2"></div></div>
 </section>
 <details><summary>Cara membaca hasil</summary></details>

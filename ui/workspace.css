@@ -42,25 +42,7 @@ dialog::backdrop{background:#030305bf;backdrop-filter:blur(7px);-webkit-backdrop
 #guide form button{border-radius:24px;min-width:44px}
 #guide ol{padding-left:24px;margin:18px 0 8px}
 #guide li{padding:0 0 16px 7px}
-#guide p,#phaseInfo{font:var(--text-card-body);margin-top:5px;color:#bcbcc6}
-#activity{text-align:center;width:min(466px,90vw);background:radial-gradient(ellipse at 50% -30%,#202846,transparent 65%),#101013}
-#activity .row{gap:10px;justify-content:flex-end}
-#phaseCount{margin-right:auto;font-size:13px;color:var(--neutral-300);font-variant-numeric:tabular-nums}
-#phaseInfo{margin:8px auto 0;min-height:44px;overflow-wrap:anywhere;max-height:110px;overflow:auto}
-#stop{border-radius:24px;padding:0 20px}
-#track{height:5px;overflow:hidden;background:#303039;border-radius:10px;margin:21px 0}
-#track div,.machine i{background:linear-gradient(90deg,var(--beam-cyan),var(--beam-indigo),var(--beam-purple))}
-#track div{height:100%;width:var(--done,100%);transition:width .35s}
-#track:not([aria-valuenow]) div{width:40%;animation:sweep 1.7s ease-in-out infinite}
-.machine{width:82px;height:82px;margin:0 auto 15px;position:relative;display:grid;place-items:center}
-.machine .ico{width:58px;height:58px;stroke-width:1.15}
-.machine i{position:absolute;top:16%;width:100%;height:2px;box-shadow:0 1px 12px #18ccfc99;animation:scanLine 1.8s ease-in-out infinite alternate}
-.machine .bin,#activity[data-phase=clean] .machine .ico:first-child{display:none}
-#activity[data-phase=clean] .bin{display:block;transform:translateY(10px)}
-#activity[data-phase=clean] i{width:20px;height:23px;top:0;left:31px;border-radius:4px;animation:fileDrop 1.6s ease-in infinite}
-@keyframes scanLine{to{transform:translateY(52px)}}
-@keyframes fileDrop{0%{opacity:0;transform:translateY(-8px) rotate(-16deg)}35%{opacity:1}90%,100%{opacity:0;transform:translateY(43px) scale(.3)}}
-@keyframes sweep{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+#guide p{font:var(--text-card-body);margin-top:5px;color:#bcbcc6}
 @keyframes orbit{to{transform:rotate(360deg)}}
 .ace-paused *,.ace-paused *::before,.ace-paused *::after{animation-play-state:paused!important}
 /* Review workspace */
@@ -95,7 +77,7 @@ details{padding:6px 0}
 .empty button{margin-top:16px}
 @media(max-width:820px){#date{display:none}}
 @media(max-width:560px){.top{gap:6px}.top #home{font-size:16px}#help{font-size:13px;padding:0 12px}#help .ico{display:none}.stage{padding-inline:0}.stage p{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.motion{display:none}#track:not([aria-valuenow]) div{width:100%;opacity:.6}}
+@media(prefers-reduced-motion:reduce){.motion{display:none}}
 
 .ace button:disabled{cursor:default}
 #results .grid.titles{min-height:44px;align-items:center}
@@ -107,11 +89,11 @@ details{padding:6px 0}
 #home .ico{color:#c4b5fd;stroke-width:1.9}
 #home{letter-spacing:-.055em}
 #welcome{max-width:1160px}
-.stage{display:grid;grid-template-columns:48% 52%;position:relative;align-items:center;text-align:left;padding:clamp(48px,10vh,116px) 0;overflow:visible}
+.stage{display:grid;grid-template-columns:48% 52%;position:relative;align-items:center;text-align:left;padding:clamp(52px,10vh,122px) 0;overflow:visible}
 .stage::before{background-size:44px 44px;mask-image:radial-gradient(ellipse 55% 72% at 70% 42%,black,transparent);-webkit-mask-image:radial-gradient(ellipse 55% 72% at 70% 42%,black,transparent)}
 .stage.ace-beams>svg:first-child{height:100%;opacity:.7;mask-image:linear-gradient(90deg,transparent 23%,black 54%,black 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent 23%,black 54%,black 90%,transparent)}
 .pitch{position:relative;z-index:1}
-#welcomeTitle{font-size:clamp(44px,6.15vw,82px);line-height:1.025;letter-spacing:-.05em;font-weight:700;color:#f5f5f7}
+#welcomeTitle{font-size:clamp(42px,5.3vw,70px);line-height:1.11;letter-spacing:-.045em;font-weight:700;color:#f5f5f7}
 #welcomeTitle span{color:transparent;background:linear-gradient(105deg,#e4d9ff,#af99fd 52%,#87dfff);background-clip:text;-webkit-background-clip:text}
 .stage .startActions{justify-content:flex-start;gap:10px;margin:36px 0 7px}
 #startScan{min-width:188px}
@@ -121,7 +103,7 @@ details{padding:6px 0}
 .verifyChoice{margin-left:4px;font-size:13px;color:#b3b1c0}
 .verifyChoice input{width:16px;height:16px}
 #mascot{padding:0;position:relative;display:block;border:0;background:none;transition:transform .35s cubic-bezier(.2,.85,.18,1.25);border-radius:50%}
-#mascot img{width:100%;display:block;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 16px 30px #4320a12b);-webkit-mask-image:radial-gradient(ellipse 64% 65%,black 66%,transparent 100%);mask-image:radial-gradient(ellipse 64% 65%,black 66%,transparent 100%)}
+#mascot img{width:92%;margin-left:auto;display:block;animation:float 5s ease-in-out infinite;filter:drop-shadow(0 16px 30px #4320a12b);-webkit-mask-image:radial-gradient(ellipse 64% 65%,black 66%,transparent 100%);mask-image:radial-gradient(ellipse 64% 65%,black 66%,transparent 100%)}
 #mascot:hover{transform:translate(-6px,-9px) rotate(-4deg) scale(1.04)}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
 .shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -143,8 +125,6 @@ details{padding:6px 0}
 .hero .bar,.hero h1,.hero aside>small:last-child{display:none}
 .hero p{margin-top:4px;font-size:13px}
 #liveNotes{margin-top:8px;padding:6px 12px;font-size:12px}
-.tips,.tips summary{font-size:13px;border:none;padding:0;color:var(--sub)}
-.tips summary{display:list-item;line-height:44px;width:fit-content}
 #results .grid{padding-top:11px;padding-bottom:11px}
 #results .acts{margin-top:6px}
 body.moduleMode #app,body.moduleMode #date{display:none}

@@ -1,0 +1,159 @@
+/* Library typography and spacing */
+.ace{--rule:#2b2c34;--sub:#a9a9b5}
+main{max-width:1400px;padding:0 clamp(24px,5.5vw,84px) 48px}
+.top{padding:19px 0}
+.top #home{font-size:18px}
+#folderbar{padding:22px 0;border:0;gap:18px}
+#folderbar .folderHere{gap:14px}
+#folderbar .folderHere>svg{color:#b8a5fc}
+#folderName{font-size:15px;font-weight:550;line-height:1.45;margin-top:3px}
+#folderbar .cap{font-size:10px;color:var(--sub);letter-spacing:.1em}
+.folderActions{gap:12px}
+.folderActions label{margin-right:8px}
+#folderbar button,#projects button,#help,#cmdbar button,.ace .filters input,.ace .filters select{font-size:13px}
+.hero{align-items:center;border-top:1px solid var(--rule);padding:22px 0 24px;gap:28px}
+.overview{display:flex;align-items:center;gap:25px}
+#cap{display:block;color:var(--fg);font-size:19px;letter-spacing:-.035em;font-weight:600;line-height:1.35}
+#intro,.hero aside small{font-size:13px;line-height:1.5}
+.hero aside{padding:0}
+.hero aside b{font-size:20px;font-weight:600;letter-spacing:-.025em}
+#liveNotes{padding:0;margin:5px 0 0;color:#f3c795;background:none;border:0}
+.ace #tabs{display:flex;gap:8px clamp(17px,2.1vw,32px);margin:0 0 26px}
+#tabs button{font-size:13px;line-height:1.4;padding:12px 0;border-bottom-width:2px;gap:9px;font-weight:500}
+#tabs button[aria-pressed=true]{border-color:#b5a3ff}
+#tabs button[aria-pressed=true] svg{color:#c1aeff}
+#view .head{gap:14px;margin-bottom:20px;justify-content:flex-start}
+#title{font-size:clamp(20px,2vw,25px);font-weight:600;letter-spacing:-.031em;overflow-wrap:anywhere;max-width:100%}
+#sum,#range,#pages1,#pages2{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+#sum{margin-right:auto}
+#pages1:empty,#pages2:empty{display:none}
+#pages1,#pages2{gap:12px}
+#pages1 button,#pages2 button{font-size:12px;padding:6px 12px;min-height:38px}
+#folderReturn,#reset{display:grid;place-items:center;min-width:44px;padding:0}
+#folderReturn svg{transform:rotate(180deg)}
+#reset{justify-self:end}
+.filters{grid-template-columns:minmax(184px,1.5fr) repeat(3,minmax(125px,1fr)) 44px;gap:12px}
+.filters:has(#areaLabel[hidden]){grid-template-columns:minmax(184px,1.5fr) repeat(2,minmax(125px,1fr)) 44px}
+.filters select,.filters input,#reset{border-color:#303038;background:#121215;border-radius:11px}
+.filters .searchbox{position:relative;align-items:center}
+.searchbox .ico{position:absolute;left:14px;pointer-events:none;width:17px}
+#q{padding-left:40px}
+#q::placeholder{color:#a1a1ac}
+#targetBar{margin-top:20px;gap:14px}
+#targetBar>strong{color:var(--sub);font-weight:500}
+.targetOptions{border-radius:12px;background:#18181c}
+.targetOptions label{min-height:36px;padding:6px 14px;font-size:13px;border-radius:9px}
+.targetOptions label:has(input:checked){background:#33313f;color:#fff}
+#cmdbar{gap:14px;margin-top:20px}
+#cmdbar #scope{min-width:140px;font-size:13px}
+#cmdbar button{padding-inline:16px}
+#mediaBox{border-top:0;padding:0;margin-top:20px}
+#mediaBox .row:has(#clearPicks[hidden]){display:none}
+#mediaBox .choices{gap:14px}
+#mediaBox .choices label{padding:14px 18px;background:#111114;border-radius:13px;gap:14px}
+#mediaBox .choices label:has(input:checked),#mediaBox .choices label:has(input:indeterminate){border-color:#8072b6;background:#211e33}
+#mediaBox .choices label:has(input:disabled){opacity:.58}
+#results{margin-top:24px}
+#results .grid{padding:22px 20px;gap:26px;line-height:1.5;font-size:14px;background:#101013;border-color:#27272e}
+#results .grid.selectable{padding-left:56px}
+#results .grid.selectable>input{top:25px;left:20px}
+#results .grid.titles{font-size:12px;font-weight:550;background:#1b1b21;min-height:48px;padding-block:14px;color:#c3c3cf}
+#results .grid.titles.selectable>input{top:15px}
+#results .grid.marked{background:#191a2b;box-shadow:inset 3px 0 #aa98ff}
+#results .grid:not(.titles):hover{background:#19191f}
+#results .grid.marked:hover{background:#212138}
+#results .grid small,#results .grid .path,#results .grid .meta{line-height:1.5;letter-spacing:.002em;font-size:12px;margin-top:5px;color:var(--sub);font-weight:400}
+#results .grid .number strong,#results .grid strong{font-weight:580;color:#f4f4f6}
+#results .grid .meta{color:#b8afdb}
+#results .grid .guard{padding:6px 9px;font-size:11px;line-height:1.4}
+#results .grid .number button{min-height:38px;margin-top:12px;padding:7px 10px;font-size:12px;border-radius:9px}
+#results .acts{display:flex;align-items:center;gap:8px;margin-top:13px}
+#results .acts button{width:38px;min-width:38px;height:38px;min-height:38px;border-radius:10px;padding:0;border:1px solid #34343d;color:#c6c6d4;background:#18181c}
+#results .acts button:hover{background:#302d43;border-color:#8577bd;color:#fff}
+#results .acts button[data-act=enter]{color:#d3c5ff;border-color:#514775;background:#27223c}
+#results .acts button[data-act=enter]:hover{background:#4c3b8c}
+#results .acts .ico{width:17px;height:17px}
+#results .grid.folderRow{align-items:center}
+.folderLine{display:flex;align-items:center;gap:18px}
+.folderLine>span:nth-child(2){flex:1;min-width:0}
+.folderLine strong a{color:var(--fg);text-decoration:none}
+.folderLine strong a:hover{text-decoration:underline}
+#results .folderLine .acts{margin:0;flex-wrap:nowrap;flex-shrink:0}
+#results .grid .filecheck{padding:10px;gap:12px}
+#results .grid .setpath{margin-bottom:12px}
+#results .grid .match{margin:0 0 16px}
+#results .grid .number{font-variant-numeric:tabular-nums}
+.end{padding:22px 0}
+#exports{gap:18px;margin-top:20px}
+#projects .project{padding:20px 24px;gap:26px;margin-bottom:12px}
+#projects .project label{gap:20px}
+#projects .project small{margin-top:6px;font-size:12px}
+#projects .moduleHead{margin:48px 0 14px}
+#projects .moduleHead h1{font-size:clamp(28px,3vw,40px);letter-spacing:-.04em}
+#projects #moduleBar{margin:28px 0 18px}
+/* Fanned documents. File type is also printed in the row, independent of colour. */
+.paperStack{--paper:#94c4ff;--shadow:#3d5684;--ink:#284166;position:relative;display:inline-block;vertical-align:middle;width:38px;height:42px;flex:none;isolation:isolate;pointer-events:none}
+.paperStack.photo{--paper:#79e8e6;--shadow:#267879;--ink:#184953}
+.paperStack.movie,.paperStack.sound{--paper:#caacff;--shadow:#65509a;--ink:#533580}
+.paperStack.pdf{--paper:#ffa696;--shadow:#993e55;--ink:#73263a}
+.paperStack.table{--paper:#83e8b9;--shadow:#307868;--ink:#175841}
+.paperStack.package{--paper:#ffca88;--shadow:#866440;--ink:#734717}
+.paperStack i{display:grid;place-items:center;position:absolute;left:20%;top:9%;height:80%;width:68%;border-radius:4px;background:var(--shadow);box-shadow:0 1px 4px #0707164d;transform-origin:50% 92%;transition:transform .25s cubic-bezier(.2,.7,.3,1.2)}
+.paperStack i:first-child{transform:rotate(-20deg) translate(-8%,-3%)}
+.paperStack i:nth-child(2){background:var(--paper);transform:rotate(12deg) translate(6%,-5%);opacity:.72}
+.paperStack i:last-child{background:linear-gradient(160deg,#fff -20%,var(--paper) 93%);color:var(--ink);clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%);overflow:hidden}
+.paperStack i:last-child:before{content:'';position:absolute;right:0;top:0;width:28%;height:22%;border-bottom-left-radius:3px;background:var(--shadow);opacity:.36}
+.paperStack .ico{width:58%;height:58%;transform:translateY(10%)}
+.paperStack.summary,.paperStack.folder{--paper:#b4a0ff;--shadow:#5544ab;--ink:#453784;width:54px;height:59px}
+.paperStack.summary i:first-child,.paperStack.folder i:first-child{background:linear-gradient(130deg,#9a83ff,#5144aa)}
+.paperStack.summary i:nth-child(2),.paperStack.folder i:nth-child(2){background:linear-gradient(130deg,#a1e8ff,#5c8ded);opacity:1}
+.paperStack.summary i:last-child{background:linear-gradient(155deg,#fff,#c9c4ff)}
+.paperStack.folder{width:48px;height:50px}
+.paperStack.folder i:last-child{left:6%;top:37%;width:93%;height:56%;clip-path:polygon(0 20%,44% 20%,55% 0,100% 0,94% 100%,0 100%);background:linear-gradient(165deg,#bbaaff,#7c68db)}
+.paperStack.folder i:last-child:before,.paperStack.folder .ico{display:none}
+.paperStack.folder::before{content:'';position:absolute;inset:26% 7% 8% 0;background:#6650af;border-radius:5px}
+#results .grid>div:has(>.paperStack){position:relative;padding-left:54px}
+#results .grid>div>.paperStack{position:absolute;top:1px;left:0}
+#results .grid:hover .paperStack i:first-child,.overview:hover .paperStack i:first-child{transform:rotate(-32deg) translate(-12%,-9%)}
+#results .grid:hover .paperStack i:nth-child(2),.overview:hover .paperStack i:nth-child(2){transform:rotate(23deg) translate(10%,-12%)}
+@media(max-width:960px){
+ .filters,.filters:has(#areaLabel[hidden]){grid-template-columns:1fr 1fr 44px}
+ .filters .searchbox{grid-column:1/3;grid-row:1}
+ .filters #reset{grid-row:1;grid-column:3}
+ .filters #order{width:100%}
+ .filters:not(:has(#areaLabel[hidden])){grid-template-columns:1fr 1fr 1fr}
+ .filters:not(:has(#areaLabel[hidden])) .searchbox{grid-column:1/4;margin-right:56px}
+ .filters:has(#areaLabel[hidden]) label:last-of-type{grid-column:2/4}
+ .ace #tabs{column-gap:20px;row-gap:2px}
+ #results .grid{gap:16px;padding-inline:16px}
+ #results .grid.selectable{padding-left:46px}
+ #results .grid.selectable>input{left:14px}
+ .folderLine{gap:12px}
+ #results .grid>div:has(>.paperStack){padding-left:42px}
+ #results .grid>div>.paperStack{width:31px;height:35px}
+ #results .grid.folderRow{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) 90px}
+}
+@media(max-width:700px){
+ #folderbar{padding:18px 0}
+ #results .grid{padding-block:18px}
+ #results .grid.selectable>input{top:21px}
+ #results .grid.folderRow{grid-template-columns:minmax(0,1fr) 94px}
+ #results .grid.folderRow>div:nth-child(2){padding-left:60px}
+ #results .grid .acts button{min-width:40px;width:40px;height:40px}
+ #results .grid.titles.selectable{min-height:48px}
+ #results .grid.selectable>div:nth-of-type(2):has(>.paperStack){margin-top:10px}
+ #results .grid.selectable>div:nth-of-type(2):has(>.paperStack)>.paperStack{top:22px}
+ #results .grid.selectable>div:nth-of-type(2):has(>.paperStack):before{padding-bottom:4px}
+ #targetBar{gap:10px}
+ .hero{padding:18px 0}
+ .folderActions label{width:auto}
+ .folderActions{gap:9px}
+ #folderbar .folderActions{flex-basis:100%}
+ #folderbar .folderActions label{margin-right:auto}
+ .overview{gap:18px}
+ #cap{font-size:17px}
+ .project label{min-width:0}
+ #projects .project{padding:14px;gap:14px}
+ #projects .project label{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.paperStack i{transition:none}}
