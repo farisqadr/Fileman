@@ -1,4 +1,4 @@
-# Kelola Data Ext
+# Fileman
 
 **Pengelola duplikat untuk macOS.** Pindai folder di Mac atau disk eksternal, bandingkan file, lalu pilih salinan yang ingin dipertahankan. Seluruh proses berlangsung di Mac Anda.
 
@@ -6,7 +6,7 @@
 
 [Instalasi](#instalasi) · [Panduan cepat](#panduan-cepat) · [Keamanan file](#keamanan-file) · [Pengembangan](#pengembangan) · [Kontribusi](#kontribusi)
 
-![Beranda Kelola Data Ext dengan tombol Pilih folder, verifikasi SHA-256, dan panduan tiga langkah](docs/beranda.png)
+![Beranda Fileman dengan tombol Pilih folder, verifikasi SHA-256, dan panduan tiga langkah](docs/beranda.png)
 
 ## Fitur
 
@@ -26,10 +26,10 @@ Siapkan Mac dengan macOS 13 atau lebih baru, Xcode Command Line Tools, Git, dan 
 Jika Command Line Tools belum terpasang, jalankan `xcode-select --install` dan selesaikan instalasi. Kemudian jalankan perintah berikut di Terminal.
 
 ```sh
-git clone https://github.com/farisqadr/kelola-data-ext.git
-cd kelola-data-ext
+git clone https://github.com/farisqadr/Fileman.git
+cd Fileman
 bash build.sh
-open "Kelola Data Ext.app"
+open "Fileman.app"
 ```
 
 Skrip merakit antarmuka di dalam bundel aplikasi, membuat checksum, mengompilasi Swift, lalu menandatangani dan memeriksa aplikasi secara lokal (*ad hoc*). Build lokal ini tidak dinotarisasi. Node.js hanya diperlukan untuk uji antarmuka.
@@ -115,7 +115,7 @@ Uji antarmuka memakai data sintetis dan menyimulasikan komunikasi dengan macOS. 
 
 ## Kontribusi
 
-Pemilik akses repositori dapat membuka [issue](https://github.com/farisqadr/kelola-data-ext/issues) dengan versi macOS, langkah reproduksi, hasil yang diharapkan, dan hasil aktual. Gunakan data contoh untuk menunjukkan masalah.
+Pemilik akses repositori dapat membuka [issue](https://github.com/farisqadr/Fileman/issues) dengan versi macOS, langkah reproduksi, hasil yang diharapkan, dan hasil aktual. Gunakan data contoh untuk menunjukkan masalah.
 
 Untuk mengusulkan perubahan, buat branch dari `main`, sertakan tes yang relevan, lalu buka pull request dengan ringkasan perubahan dan hasil pengujian. Untuk perubahan pada pembersihan, jelaskan file mana yang akan dipertahankan dan bagaimana aplikasi menangani kegagalan.
 

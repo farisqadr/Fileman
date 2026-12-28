@@ -100,7 +100,7 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
             let screen=NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1260,height:860)
             let rect=NSRect(x:0,y:0,width:min(1320,screen.width*0.95),height:min(930,screen.height*0.91))
             window=NSWindow(contentRect:rect,styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-            window.isReleasedWhenClosed=false;window.delegate=self;window.title="Kelola Data Ext"
+            window.isReleasedWhenClosed=false;window.delegate=self;window.title="Fileman"
             window.minSize=NSSize(width:570,height:500)
             web=WKWebView(frame:rect,configuration:config);web.navigationDelegate=self
             web.allowsBackForwardNavigationGestures=false
@@ -115,8 +115,8 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
         let menu=NSMenu()
         let a=NSMenuItem();menu.addItem(a)
         let main=NSMenu();a.submenu=main
-        main.addItem(withTitle:"Sembunyikan Kelola Data Ext",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
-        main.addItem(withTitle:"Tutup Kelola Data Ext",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        main.addItem(withTitle:"Sembunyikan Fileman",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        main.addItem(withTitle:"Tutup Fileman",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         let e=NSMenuItem();menu.addItem(e);let edit=NSMenu(title:"Edit");e.submenu=edit
         for (label,action,key) in [("Urungkan","undo:","z"),("Potong","cut:","x"),("Salin","copy:","c"),("Tempel","paste:","v"),("Pilih semua","selectAll:","a")] {
             edit.addItem(withTitle:label,action:NSSelectorFromString(action),keyEquivalent:key)

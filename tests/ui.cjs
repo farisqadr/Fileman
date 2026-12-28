@@ -6,7 +6,9 @@ const assert=require('node:assert/strict');
  const page=await browser.newPage();const errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  await page.addInitScript(()=>{window.actions=[];window.webkit={messageHandlers:{diskIndex:{postMessage:m=>actions.push(m)}}}});
- await page.goto(require('url').pathToFileURL('Kelola Data Ext.app/Contents/Resources/Buka Indeks.html').href);
+ await page.goto(require('url').pathToFileURL('Fileman.app/Contents/Resources/Buka Indeks.html').href);
+ assert.equal(await page.locator('#home').innerText(),'Fileman');
+ assert.match(await page.title(),/^Fileman/);
  for(const width of [590,1280]){
   await page.setViewportSize({width,height:800});
   assert(await page.locator('#welcome').isVisible());

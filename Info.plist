@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Kelola Data Ext</string>
+	<string>Fileman</string>
 	<key>CFBundleExecutable</key>
-	<string>KelolaDataExt</string>
+	<string>Fileman</string>
 	<key>CFBundleIdentifier</key>
 	<string>id.keloladataext.mac</string>
 	<key>CFBundleName</key>
-	<string>Kelola Data Ext</string>
+	<string>Fileman</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -34,6 +34,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>Akses Data Ext untuk menampilkan file dan memindahkan pilihan Anda ke Sampah.</string>
+	<string>Fileman memerlukan akses untuk menampilkan file dan memindahkan pilihan Anda ke Sampah.</string>
 </dict>
 </plist>

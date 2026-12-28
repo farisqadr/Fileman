@@ -64,7 +64,7 @@ function tell(msg,sticky=false){
 }
 function outside(msg){
  const uri='keloladataext://action?data='+encodeURIComponent(JSON.stringify(msg));
- tell('Tindakan dilanjutkan di Kelola Data Ext. Jika belum terbuka, klik dua kali Kelola Data Ext.app di folder laporan, lalu gunakan tombol di sana.');
+ tell('Tindakan dilanjutkan di Fileman. Jika belum terbuka, klik dua kali Fileman.app di folder laporan, lalu gunakan tombol di sana.');
  location.href=uri;
 }
 function idof(r){return r._i}
@@ -674,7 +674,7 @@ function tableActions(){
   const ids=selection.map(r=>[r._i,pairTab(tab)?keeper(r)._i:null]);
   const req={a:'checked',t:tab,refs:reverseTarget(),ids};
   if(encodeURIComponent(JSON.stringify(req)).length>11000){
-   tell('Pilihan terlalu besar untuk dikirim dari browser. Gunakan Kelola Data Ext.app untuk memilih lebih banyak baris.');return
+   tell('Pilihan terlalu besar untuk dikirim dari browser. Gunakan Fileman.app untuk memilih lebih banyak baris.');return
   }
   outside(req);
  };

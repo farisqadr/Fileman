@@ -56,7 +56,7 @@ extension Controller {
                 engine=next;archiveIDs.removeAll()
                 scopeToken=token
                 gone=next.dynamic ? [] : originalGone
-                window.title=next.dynamic ? next.root.lastPathComponent+" — Kelola Data Ext" : "Kelola Data Ext"
+                window.title=next.dynamic ? next.root.lastPathComponent+" — Fileman" : "Fileman"
                 if next.dynamic{next.reset()}
                 status("switched","")
             default:

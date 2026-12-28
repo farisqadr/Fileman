@@ -29,13 +29,13 @@ h=h.replace('<div class="foot" id="exports">','</div><div class="foot" id="expor
 h=h.replace('Pengaturan','Pengaturan')
 js=Path('ui/workspace.js').read_text()+'\n'+Path('app.js').read_text()
 assert '</script>' not in js
-p=Path('Kelola Data Ext.app/Contents/Resources/Buka Indeks.html')
+p=Path('Fileman.app/Contents/Resources/Buka Indeks.html')
 p.parent.mkdir(parents=True, exist_ok=True)
 empty='{"s":{"all":0,"dirs":0},"files":[],"groups":[null],"dirs":[],"labels":["Tanpa kecocokan","Acuan simpan","Salinan satu folder","Salinan","Salinan antar folder","Media terkait","File teknis"],"folders":[],"sets":[],"other":[],"cats":{}}'
 p.write_text(h.replace('@@DATA@@',empty)+'<script>\n'+js+'\n</script></body></html>\n')
 digest=hashlib.sha256(p.read_bytes()).hexdigest()
 Path('Digest.swift').write_text('let pinnedHash = "'+digest+'"\n')
-app=Path('Kelola Data Ext.app/Contents')
+app=Path('Fileman.app/Contents')
 (app/'MacOS').mkdir(parents=True,exist_ok=True)
 info=plistlib.loads(Path('Info.plist').read_bytes())
 info.update(CFBundleVersion='4',CFBundleShortVersionString='2.2',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
