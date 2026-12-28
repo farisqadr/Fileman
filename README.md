@@ -31,3 +31,12 @@ Setelah build, perintah berikut memeriksa tiga file sementara dengan ukuran sama
 swiftc -module-cache-path "$PWD/cache" tests/main.swift Engine.swift Scanner.swift -o cache/test-scan
 cache/test-scan
 ```
+
+## Menghapus file tercentang
+
+- Di **Duplikat** atau **Perlu dijaga**, pilih **Salinan** (default) atau **Acuan simpan** sebagai target penghapusan. Salinan pada baris yang dipilih menjadi pengganti jika acuannya dihapus. Satu acuan yang muncul berulang hanya dihitung sekali.
+- Centang baris satu per satu atau gunakan ceklis di kepala tabel untuk halaman aktif. Pilihan tetap ada saat berpindah halaman. Mengubah filter, urutan, tab atau target akan mengosongkan pilihan.
+- Klik tombol hapus tercentang, lalu periksa jalur **Hapus** dan **Simpan**. Untuk penghapusan massal atau perubahan acuan, ketik jumlah file sesuai konfirmasi. Aplikasi memeriksa kembali kedua file dengan SHA-256 dan melewati pasangan yang tidak cocok.
+- Pada **Set media**, ceklis awal baris memilih semua anggota yang memenuhi syarat. Pada **Kandidat lain**, satu baris bisa mewakili isi folder. Pada **Semua file**, pilihan dapat mencakup file unik. Tab **Folder** hanya untuk navigasi.
+
+Untuk uji antarmuka opsional, siapkan Node.js, Google Chrome dan modul `playwright-core`, lalu jalankan `node tests/ui.cjs` setelah build. Pengujian memakai data contoh dan menampung permintaan penghapusan tanpa meneruskannya ke macOS.

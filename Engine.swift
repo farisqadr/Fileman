@@ -24,6 +24,7 @@ struct Request:Codable {
     let multi:Bool
     let technical:Bool
     let media:Bool?
+    let references:Bool?
 }
 struct Mark:Equatable {
     let device:dev_t
@@ -100,9 +101,15 @@ final class Engine {
             guard !unit.isEmpty else{throw Issue("Set kosong.")}
             for e in unit {
                 guard e.i>=0,e.i<maxItems,(!dynamic || (recordPaths[e.i]==e.p && marks[e.p]?.n==e.n)),ids.insert(e.i).inserted,paths.insert(e.p).inserted,
-                      e.n>=0,![1,7,8].contains(e.role),!(e.p as NSString).lastPathComponent.hasPrefix("._")
+                      e.n>=0,(e.role==1)==(req.references==true),![7,8].contains(e.role),!(e.p as NSString).lastPathComponent.hasPrefix("._")
                 else{throw Issue("Daftar memuat file yang dilindungi atau berulang.")}
-                if [2,3,4,5,6].contains(e.role){
+                if [1,2,3,4,5,6].contains(e.role){
+                    if e.role==1 {
+                        guard req.media != true, !e.ref.isEmpty,
+                              !(e.ref as NSString).lastPathComponent.hasPrefix("._"),
+                              !dynamic || marks[e.ref]?.n == e.n
+                        else{throw Issue("Salinan pengganti tidak valid.")}
+                    }
                     guard e.sha.count==64,!e.ref.isEmpty else{throw Issue("Acuan duplikat tidak tersedia.")}
                     keep.insert(e.ref)
                 } else if ![0,9].contains(e.role) || !e.ref.isEmpty || !e.sha.isEmpty {throw Issue("Jenis file tidak valid.")}

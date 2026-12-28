@@ -9,7 +9,7 @@ const options=(el,all,values)=>{el.replaceChildren(new Option(all,''));for(const
 const csvs=['01 - Tinjau duplikat.csv','02 - Kandidat lain.csv','03 - Ringkasan folder.csv','04 - Duplikat khusus.csv','05 - Indeks file.csv','06 - Set media identik.csv'];
 let data,s,files,dirs,groups,labels,tab,rows,page=0,limit=35,shown=[],byFolder=false;
 const panels=[
-['Duplikat','Salinan untuk ditinjau','Cek kedua lokasi dan simpan acuannya. Periksa metadata ._ jika ditandai. Salinan antarbackup bisa diperlukan untuk menjaga tiap cadangan tetap lengkap.',0,['Salinan untuk ditinjau','Acuan simpan','Isi salinan']],
+['Duplikat','Salinan untuk ditinjau','Periksa kedua lokasi sebelum menentukan file yang akan disimpan. Periksa metadata ._ jika ditandai. Salinan antarbackup bisa diperlukan untuk menjaga tiap cadangan tetap lengkap.',0,['Salinan untuk ditinjau','Acuan simpan','Isi salinan']],
 ['Kandidat lain','Pratinjau, indeks dan file lain','Ukuran di sini memakai alokasi disk dan mencakup file pendamping di dalam folder. Baca syarat pemeriksaan tiap baris. Angka ini bisa tumpang tindih dengan daftar duplikat.',1,['Lokasi','Syarat pemeriksaan','Alokasi']],
 ['Semua file','Indeks per kategori','Cari file berdasarkan nama, jenis, atau folder utama. Ukuran besar saja belum cukup untuk memutuskan penghapusan.',4,['Nama dan lokasi','Kategori dan status','Ukuran isi']],
 ['Folder','Pemakaian per folder','Menampilkan dua tingkat pertama. Setiap baris mencakup subfolder. Pilih Subfolder dan urutkan berdasarkan Potensi terbesar untuk meninjau file satuan serta set media per lokasi.',2,['Lokasi','Salinan untuk ditinjau','Alokasi']],
@@ -25,7 +25,7 @@ function getpath(r){return tab===5?clipPath(r[0],r[2].join(' ')):tab===1||tab===
 function getsize(r){return tab===1?r[6]:tab===5?r._parts.reduce((n,f)=>n+(deleted.has(f._i)?0:f[2]),0):tab===3?r[3]:r[2]}
 function cat(r){return tab===5?(r[2].some(x=>x.toLowerCase().endsWith('.aae'))?'Dengan riwayat edit':r[2].length===1?'Tanpa pasangan':'Tanpa .AAE'):tab===1?r[1]:tab===2?r[5]:tab===3?(r[0].includes('/')?'Subfolder':'Folder utama'):labels[r[7]]}
 function choose(i,q='',c=''){
- clearTimeout(delayFilter);picked.clear();tab=i;const panel=panels[i];
+ clearTimeout(delayFilter);picked.clear();$('copies').checked=true;tab=i;const panel=panels[i];
  const extraSort=$('order').querySelector('option[value="review"]');if(extraSort)extraSort.remove();
  if(i===3)$('order').add(new Option('Potensi terbesar','review'));
  $('tabs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(Number(b.dataset.panel)===i)));
@@ -36,7 +36,8 @@ function choose(i,q='',c=''){
  $('category').value=c;$('q').value=q;$('area').value='';$('order').value='big';filter();
 }
 function filter(){
- if(tab===5)picked.clear();
+ $('results').inert=false;
+ checkedRows.clear();picked.clear();
  const q=$('q').value.trim().toLowerCase(),c=$('category').value,area=$('area').value,ord=$('order').value;
  page=0;
  shown=rows.filter(r=>{
@@ -44,7 +45,7 @@ function filter(){
  if(!area&&!q)return true;
  const p=getpath(r);
  if(area&&(p.includes('/')?p.split('/')[0]:tab===3?p:'.')!==area)return false;
- return !q||p.toLowerCase().includes(q)||(tab===5&&r[1].toLowerCase().includes(q))||((tab===0||tab===4)&&full(files[groups[r[6]][0]]).toLowerCase().includes(q));
+ return !q||p.toLowerCase().includes(q)||(tab===5&&r[1].toLowerCase().includes(q))||((tab===0||tab===4)&&full(keeper(r)).toLowerCase().includes(q));
  });
  if(ord==='review')shown.sort((a,b)=>(b[8]+b[10])-(a[8]+a[10]));
  else if(ord==='az')shown.sort((a,b)=>getpath(a).localeCompare(getpath(b),'id'));
@@ -70,7 +71,7 @@ function lookup(p){const i=fileIDs.get(p);return i===undefined?null:files[i]}
 function why(r){
  if(!r)return 'Tidak tercatat';
  if(deleted.has(r._i))return 'Di Sampah';
- if(r._oldKeep||r[7]===1||setKeep.has(r._i))return 'Acuan disimpan';
+ if(r._oldKeep||r[7]===1||promoted.has(r._i)||setKeep.has(r._i))return 'Acuan disimpan';
  if(r[1].startsWith('._')||r[5]==='Metadata macOS')return 'Metadata dijaga';
  if(memberSets.has(r._i))return 'Bagian set';
  if(r[7]===7||r[7]===8)return 'Periksa dulu';
@@ -78,7 +79,7 @@ function why(r){
 }
 function manifest(r,ref=null){
  const g=r[6]?groups[r[6]]:null;
- return {i:r._i,originalID:r._archive??null,p:full(r),n:r[2],stamp:r[4],sha:g?g[1]:'',ref:ref|| (g?full(files[g[0]]):''),role:r[7]};
+ return {i:r._i,originalID:r._archive??null,p:full(r),n:r[2],stamp:r[4],sha:g?g[1]:'',ref:ref|| (g?full(keeper(r)):''),role:r[7]};
 }
 function readyIndex(){
  if(!fileIDs.size)files.forEach((r,i)=>{r._i=i;fileIDs.set(full(r),i)});
@@ -98,10 +99,10 @@ function readyIndex(){
   for(const r of files){const folder=owners[r[0]];if(folder)folder._parts.push(r)}
  }
  if(!baselineMap){
-   baseline=data;baselineMap=fileIDs;baseProtected=new Set(setKeep);
+   baseline=data;baseline.setRefs=new Set(setKeep);baselineMap=fileIDs;baseProtected=new Set(setKeep);
    files.forEach(f=>{if(f[7]===1)baseProtected.add(f._i)});
    homeHeader=[$('intro').innerHTML,$('capacity').innerHTML];
-   scanControls();mediaActions();
+   scanControls();mediaActions();tableActions();
  }
  document.body.classList.toggle('native',native);
  $('bridge').hidden=native;
@@ -112,7 +113,7 @@ function readyIndex(){
  $('bulk').onclick=()=>{
   if(tab===5){requestMedia(shown.filter(r=>chosen(r).length),true);return}
   if(![0,1,2,4,5].includes(tab)||!$('category').value||running)return;
-  const req={a:'batch',t:tab,c:$('category').value,q:$('q').value,area:$('area').value};
+  const req={a:'batch',refs:reverseTarget(),t:tab,c:$('category').value,q:$('q').value,area:$('area').value};
   clearTimeout(delayFilter);filter();
   if(!native)outside(req);else handleRequest(req);
  };
@@ -131,6 +132,7 @@ function actionButtons(t,r,side=0){
 }
 function canDelete(t,r){
  if(t===3)return false;
+ if(pairTab(t))return !!pairTarget(t,r);
  if(t===5)return chosen(r).length>0;
  return t===1?r._parts.some(f=>!why(f)):!why(r);
 }
@@ -139,25 +141,28 @@ function deleteButton(t,r){
  if(!canDelete(t,r)){
   const setI=(t===2||t===4)?memberSets.get(r._i):undefined;
   if(setI!==undefined)return '<button class="link" data-set="'+setI+'">Lihat set</button>';
-  return '<small class="guard">'+esc(t===1||t===5?'Dilindungi':why(r))+'</small>';
+  return '<small class="guard">'+esc(t===1||t===5?'Dilindungi':pairTab(t)&&reverseTarget()?'Acuan dilindungi':why(r)||'Dilindungi')+'</small>';
  }
- return '<button class="trash" data-act="trash" data-t="'+t+'" data-id="'+r._i+'">'+(t===5?'Hapus set':t===1&&r[3]?'Hapus isi':'Hapus')+'</button>';
+ return '<button class="trash" data-act="trash" data-t="'+t+'" data-id="'+r._i+'">'+(t===5?'Hapus set':t===1&&r[3]?'Hapus isi':pairTab(t)?reverseTarget()?'Hapus acuan':'Hapus salinan':'Hapus')+'</button>';
 }
 function stillListed(r){
  if(tab===3)return true;
+ if(pairTab(tab)&&keeper(r)===r)return false;
  if(tab===1||tab===5)return !r._parts.length||!r._parts.every(f=>deleted.has(f._i));
  return !deleted.has(r._i);
 }
 function syncToolbar(){
+ syncChecks();
  for(const id of ['pick','rescan','backHome','verify'])$(id).disabled=running;
  $('bulk').hidden=tab===3;
  if(tab===5){$('scope').hidden=false;$('cmdbar').hidden=false;$('refresh').hidden=!native||!deleted.size;$('refresh').disabled=running;updateMedia();return}
 
  const count=tab===3?0:shown.reduce((n,r)=>n+Number(canDelete(tab,r)),0);
- $('bulk').disabled=!$('category').value||!count||running;
- $('bulk').textContent='Hapus semua di kategori'+($('category').value&&count?' ('+fmt(count)+')':'');
+ const total=reverseTarget()?new Set(shown.filter(r=>canDelete(tab,r)).map(r=>keeper(r)._i)).size:count;
+ $('bulk').disabled=!$('category').value||!count||running||checkedRows.size>0;
+ $('bulk').textContent=(reverseTarget()?'Hapus semua acuan di kategori':'Hapus semua di kategori')+($('category').value&&count?' ('+fmt(total)+')':'');
  $('scope').hidden=tab===3;
- $('scope').textContent=!$('category').value?'Pilih kategori untuk mengaktifkan hapus massal.':
+ $('scope').textContent=checkedRows.size?selectionText():!$('category').value?'Centang baris untuk menghapus pilihan atau pilih kategori untuk menghapus semua hasil filter.':
  (count?'Berlaku untuk semua halaman yang cocok dengan filter. ':'Tidak ada yang bisa dihapus. ')+(shown.length-count?fmt(shown.length-count)+' baris dilindungi. ':'')+(tab===2?'Kategori ini dapat mencakup file unik.':tab===1?'Hanya isi terindeks yang memenuhi syarat. Folder tetap ada.':'');
  $('refresh').hidden=!native||!deleted.size;
  $('refresh').disabled=running;
@@ -168,21 +173,35 @@ function selected(t,r,side,member){
  if(t===3)return [{p:r[0],dir:true}];
  if(t===1)return [{p:r[0],dir:r[3]}];
  if(t===5)return (side?r._refs:r._parts).filter((f,i)=>f&&(side||!deleted.has(f._i))&&(member===null||i===member)).map(f=>({p:full(f),dir:false}));
- const f=side&&r[6]?files[groups[r[6]][0]]:r;
+ const f=side&&r[6]?keeper(r):r;
  return [{p:full(f),dir:false}];
 }
-function startPlan(t,selection,batch){
+function startPlan(t,selection,batch,refs=false){
  if(!native||running||scanning)return;
+ pendingKeepers.clear();
  const pending=[],seen=new Set();let omitted=0;
  for(const r of selection){
   if(t===5){
    const unit=[];
    r._parts.forEach((f,i)=>{
     if(!allowed(f)||!picked.has(f._i)||seen.has(f._i))return;
-    const ref=r._refs[i];seen.add(f._i);
+    const ref=mediaRef(r,i);seen.add(f._i);
     unit.push(manifest(f,ref?full(ref):null))
    });
    if(unit.length)pending.push(unit);
+   continue;
+  }
+  if(pairTab(t)){
+   const f=pairTarget(t,r,refs);
+   if(!f){omitted++;continue}
+   if(seen.has(f._i))continue;
+   seen.add(f._i);
+   const entry=manifest(f,full(refs?r:keeper(r)));
+   if(refs){
+    entry.role=1;
+    pendingKeepers.set(f._i,r);
+   }
+   pending.push([entry]);
    continue;
   }
   const one=t===1?r._parts:[r];
@@ -194,9 +213,9 @@ function startPlan(t,selection,batch){
  }
  if(!pending.length){tell('Tidak ada file yang memenuhi syarat untuk dihapus.');return}
  const multi=batch||(t===1&&selection[0][3]);
- const scope=batch?[panels[t][0],$('category').value,$('area').value,$('q').value].filter(Boolean).join('  /  '):t===1?selection[0][0]:t===5?'Satu set media':panels[t][0];
+ const scope=batch&&tab!==t?panels[t][0]:batch?[panels[t][0],$('category').value,$('area').value,$('q').value].filter(Boolean).join('  /  '):t===1?selection[0][0]:t===5?'Satu set media':panels[t][0];
  running=true;syncToolbar();tell('Menyiapkan daftar untuk diperiksa…');
- send({op:'trash',payload:JSON.stringify({scope,units:pending,omitted,multi,media:t===5,technical:t===1||t===4})});
+ send({op:'trash',payload:JSON.stringify({scope:scope+(pairTab(t)?refs?" · Hapus acuan simpan":" · Hapus salinan":""),references:refs,units:pending,omitted,multi,media:t===5,technical:t===1||t===4})});
 }
 function handleRequest(req){
  if(!native||!req||typeof req!=='object')return;
@@ -210,16 +229,30 @@ function handleRequest(req){
  }
  if(t===5&&(a==='trash'||a==='batch'))return;
  if(![0,1,2,3,4,5].includes(t))return;
+ const refs=pairTab(t)&&req.refs===true;
+ if(a==='checked'){
+  if(running||t===3||t===5||!Array.isArray(req.ids)||!req.ids.length)return;
+  const selectedRows=[];
+  for(const item of req.ids){
+   if(!Array.isArray(item)||!Number.isSafeInteger(item[0]))return;
+   const r=origin(t)[item[0]];
+   if(!r||!matchesTab(t,r)||!stillAvailable(t,r,refs,item[1])){
+    tell('Pilihan telah berubah. Centang ulang di aplikasi Mac.');return
+   }
+   selectedRows.push(r);
+  }
+  startPlan(t,selectedRows,true,refs);return
+ }
  if(a==='batch'){
   if(running||t===3||!req.c||typeof req.q!=='string'||typeof req.area!=='string')return;
   clearTimeout(delayFilter);choose(t,req.q,req.c);$('area').value=req.area;
   if($('category').value!==req.c||$('area').value!==req.area||$('q').value!==req.q)return;
-  filter();startPlan(t,shown,true);return;
+  $('references').checked=refs;if(!refs)$('copies').checked=true;filter();startPlan(t,shown,true,refs);return;
  }
  if(!Number.isSafeInteger(i)||i<0)return;
  const r=origin(t)[i];if(!r)return;
  if(t===0&&![2,3,4].includes(r[7])||t===4&&![5,6].includes(r[7]))return;
- if(a==='trash'&&t!==3){if(!canDelete(t,r))tell('Item dilindungi atau sudah dipindahkan.');else startPlan(t,[r],false);return}
+ if(a==='trash'&&t!==3){if(!stillAvailable(t,r,refs,req.expected))tell('Item dilindungi atau berubah. Pilih ulang di aplikasi Mac.');else startPlan(t,[r],false,refs);return}
  if(!['finder','preview'].includes(a))return;
  const it=selected(t,r,req.side===1,a==='preview'?(Number.isSafeInteger(req.member)?req.member:0):null);
  if(!it.length||a==='preview'&&it[0].dir)return;
@@ -237,6 +270,7 @@ function displayStatus(event){
    let changed=false;
    for(const i of ids){if(!deleted.has(i)){unavailable.add(i);deleted.add(i);picked.delete(i);changed=true}}
    if(changed){
+     refreshKeepers();
      const prevPage=page,chosenBefore=new Set(picked);
      filter();for(const id of chosenBefore)picked.add(id);
      page=Math.min(prevPage,Math.max(0,Math.ceil(shown.length/limit)-1));show();
@@ -254,8 +288,19 @@ function displayStatus(event){
    if(kind==='ready'){nativeOK=true;deleted.clear()}
    if(kind==='restore')for(const i of ids)deleted.delete(i);
    else for(const i of ids||[])deleted.add(i);
+   if(kind==='finish'){
+    for(const id of ids||[]){
+     const kept=pendingKeepers.get(id);
+     if(kept){
+      if(!data.savedKeepers)data.savedKeepers=new Map();
+      data.savedKeepers.set(kept[6],kept);
+     }
+    }
+    pendingKeepers.clear();
+   }
    running=false;
    if(kind!=='ready'||deleted.size){
+    refreshKeepers();
     const oldPage=page;filter();page=Math.min(oldPage,Math.max(0,Math.ceil(shown.length/limit)-1));show();
    }
    if(kind==='ready'&&!deleted.size)$('notice').hidden=true;
@@ -272,7 +317,7 @@ function resultsClick(e){
  if(i!==undefined){const p=shown[+i][0];choose(2,p.includes('/')?p+'/':'');$('area').value=p.split('/')[0];filter();$('view').scrollIntoView();return}
  if(!b.dataset.act)return;
  if(tab===5&&b.dataset.act==='trash'){requestMedia([data.sets[+b.dataset.id]],false);return}
- const req={a:b.dataset.act,t:+b.dataset.t,i:+b.dataset.id,side:+(b.dataset.side||0),member:+(b.parentNode.querySelector('select')?.value||0)};
+ const req={a:b.dataset.act,refs:reverseTarget(),expected:pairTab(tab)?keeper(files[+b.dataset.id])._i:null,t:+b.dataset.t,i:+b.dataset.id,side:+(b.dataset.side||0),member:+(b.parentNode.querySelector('select')?.value||0)};
  if(native)handleRequest(req);else outside(req);
 }
 function render(r,j){
@@ -281,9 +326,9 @@ function render(r,j){
  if(tab===5)return mediaLine(r);
  if(tab===1)return row('<strong>'+(r[3]?link(r[0],r[0],true):esc(r[0]))+'</strong><span class="meta">'+esc(r[1])+'</span>'+buttons,esc(r[2])+'<small>'+fmt(r[4])+' file saat pemindaian · '+fmt(r._parts.filter(f=>!why(f)).length)+' bisa dipilih</small>',amount(r[6],size(r[5])+' isi'),'Syarat pemeriksaan');
  if(tab===3)return row('<strong>'+link(r[0],r[0]==='.'?'File di akar':r[0],true)+'</strong><small>'+fmt(r[1])+' file</small>'+buttons+(r[0]!=='.'?'<button class="link" data-idx="'+j+'">Lihat isi</button>':''),fmt(r[7])+(activeScan?' file duplikat':' file · '+fmt(r[9])+' set')+'<small>'+size(r[8]+r[10])+' isi salinan</small>',money(r[3],size(r[2])+' isi'),'Salinan untuk ditinjau');
- if(tab===2)return row(locationCell(r)+buttons,esc(r[5])+'<small>'+esc(labels[r[7]])+(r[6]?' · D'+String(r[6]).padStart(5,'0'):'')+'</small>',amount(r[2],r[4]),'Kategori dan status','files');
+ if(tab===2)return row(locationCell(r)+buttons,esc(r[5])+'<small>'+esc(labels[promoted.has(r._i)?1:r[7]])+(r[6]?' · D'+String(r[6]).padStart(5,'0'):'')+'</small>',amount(r[2],r[4]),'Kategori dan status','files');
  const g=groups[r[6]];
- return row(locationCell(r)+'<span class="meta">'+esc(labels[r[7]])+' · '+esc(r[5])+(r[8]?' · Ada metadata ._':'')+'</span>'+buttons,locationCell(files[g[0]])+'<small>D'+String(r[6]).padStart(5,'0')+' · '+fmt(g[2])+' file identik</small>'+actionButtons(tab,r,1),amount(r[2],r[4]),'Acuan simpan');
+ return row(locationCell(r)+'<span class="meta">'+esc(labels[r[7]])+' · '+esc(r[5])+(r[8]?' · Ada metadata ._':'')+'</span>'+buttons,locationCell(keeper(r))+'<small>D'+String(r[6]).padStart(5,'0')+' · '+fmt(g[2])+' file identik saat dipindai</small>'+actionButtons(tab,r,1),amount(r[2],r[4]),'Acuan simpan');
 }
 let delayFilter;
 
@@ -292,6 +337,7 @@ function show(){
  const total=Math.max(1,Math.ceil(shown.length/limit)),lo=page*limit,hi=Math.min(shown.length,lo+limit);
  const h=panels[tab][4];
  $('results').innerHTML=shown.length?row(h[0],h[1],h[2],'','titles '+(tab===2?'files':''))+shown.slice(lo,hi).map((r,i)=>render(r,i+lo)).join(''):'<div class="empty">Tidak ada hasil untuk pilihan ini. Coba kata yang lebih pendek atau atur ulang filter.</div>';
+ mountChecks(lo,hi);
  $('range').textContent=shown.length?fmt(lo+1)+'–'+fmt(hi)+' dari '+fmt(shown.length):'';
  for(const id of ['pages1','pages2']){
  const el=$(id);el.replaceChildren();if(total<=1)continue;
@@ -309,7 +355,7 @@ function init(){
  [0,5,1,2,3,4].forEach(i=>{const panel=panels[i];const b=document.createElement('button');b.dataset.panel=i;b.textContent=panel[0];b.onclick=()=>choose(i);$('tabs').append(b)});
  csvs.forEach(name=>{const a=document.createElement('a');a.href=encodeURIComponent(name);a.download=name;a.textContent=name.slice(5,-4);$('exports').append(a)});
  options($('area'),'Semua folder',data.folders.map(r=>r[0]).filter(p=>!p.includes('/')).sort());
- $('q').oninput=()=>{clearTimeout(delayFilter);$('bulk').disabled=true;delayFilter=setTimeout(filter,160)};
+ $('q').oninput=()=>{clearTimeout(delayFilter);checkedRows.clear();picked.clear();$('trashChecked').disabled=true;$('results').inert=true;$('bulk').disabled=true;delayFilter=setTimeout(filter,160)};
  for(const id of ['category','area','order'])$(id).onchange=filter;
  $('reset').onclick=()=>choose(tab);
  $('results').onclick=resultsClick;
@@ -410,7 +456,7 @@ function installFolder(raw,previous){
  token=a?a.token:'base';
  unavailable.clear();deleted=new Set(a?[]:previous);
  fileIDs=a?new Map():baselineMap;memberSets.clear();setKeep.clear();picked.clear();
- readyIndex();
+ readyIndex();refreshKeepers();
  $('folderName').textContent=a?a.path:'Belum ada folder';
  $('sourceLabel').textContent=a?'Folder aktif':'Beranda';
  $('backHome').hidden=!a;$('rescan').hidden=!a;
@@ -456,7 +502,7 @@ const unavailable=new Set();
 const picked=new Set(),typeText=['Efek','Enhanced','Original'];
 function protectedFile(f){
  if(!f||deleted.has(f._i))return true;
- return f._oldKeep||[1,7,8].includes(f[7])||setKeep.has(f._i)||f[1].startsWith('._');
+ return f._oldKeep||promoted.has(f._i)||[1,7,8].includes(f[7])||setKeep.has(f._i)||f[1].startsWith('._');
 }
 function allowed(f){return !protectedFile(f)&&mediaType(f)>=0}
 function chosen(r){return r._parts.filter(f=>picked.has(f._i)&&allowed(f))}
@@ -494,6 +540,7 @@ function mediaActions(){
  $('clearPicks').onclick=()=>{picked.clear();show()};
  $('results').onchange=e=>{
    const input=e.target;
+   if(input.matches('input[data-row],#pageCheck')){toggleRows(input);return}
    if(tab!==5||!input.matches('input[data-file]'))return;
    const f=files[Number(input.dataset.file)];
    if(!allowed(f))return;
@@ -532,7 +579,7 @@ function mediaLine(r){
    const type=mediaType(f),locked=!allowed(f),yes=!locked&&picked.has(f._i);
    if(yes){count++;bytes+=f[2]}
    if(!locked)available++;
-   const ref=r._refs[i];
+   const ref=mediaRef(r,i);
    links+='<label class="filecheck'+(yes?' checked':'')+'"><input type="checkbox" data-file="'+f._i+'" '+(locked?'disabled':yes?'checked':'')+'><span>'+esc(f[1])+'<small>'+esc(typeText[type]||'Lainnya')+' · '+size(f[2])+(locked?' · Dilindungi':'')+'</small></span></label>';
    if(activeScan)anchor+='<small class="match">'+esc(f[1])+'<br>'+(ref?link(full(ref),full(ref),false):f._oldKeep||f[7]===1?'Acuan disimpan':f[7]===8?'Gagal dibaca':'Tanpa acuan terverifikasi')+'</small>';
  });
@@ -541,6 +588,129 @@ function mediaLine(r){
  const refContent=activeScan?anchor:link(r[1],r[1],true)+'<small>'+r[2].length+' anggota cocok saat pemindaian</small>'+actionButtons(5,r,1);
  const right=money(bytes,fmt(count)+' file')+'<button class="trash" data-act="trash" data-t="5" data-id="'+r._i+'" '+(!count||running?'disabled':'')+'>Hapus pilihan</button><small>'+size(total)+' dalam set</small>';
  return row(main,refContent,right,panels[5][4][1],'mediaRow');
+}
+
+// Row selections use stable record IDs, independent of ordering and pagination.
+const checkedRows=new Map(),promoted=new Set(),fallback=new Map();
+const pendingKeepers=new Map();
+const pairTab=t=>t===0||t===4;
+const reverseTarget=()=>pairTab(tab)&&$('references').checked;
+const keeper=r=>fallback.get(r[6])||files[groups[r[6]][0]];
+function refreshKeepers(){
+ promoted.clear();fallback.clear();
+ if(!deleted.size)return;
+ // Prefer the actual verified file shown under Simpan, including on a later rerender.
+ for(const f of data.savedKeepers?.values()||[]){
+  if(!deleted.has(f._i)&&deleted.has(groups[f[6]][0])){
+   fallback.set(f[6],f);promoted.add(f._i);
+  }
+ }
+ for(const f of files){
+  if(!f[6]||deleted.has(f._i)||fallback.has(f[6])||f[1].startsWith('._'))continue;
+  if(deleted.has(groups[f[6]][0])){
+   fallback.set(f[6],f);promoted.add(f._i);
+  }
+ }
+}
+function mediaRef(r,i){
+ const ref=r._refs[i];
+ return ref&&deleted.has(ref._i)?keeper(r._parts[i]):ref;
+}
+function matchesTab(t,r){
+ return t===0?[2,3,4].includes(r[7]):t===4?[5,6].includes(r[7]):t===1||t===2;
+}
+function pairTarget(t,r,refs=reverseTarget()){
+ if(!matchesTab(t,r)||deleted.has(r._i)||!r[6])return null;
+ const ref=keeper(r);
+ if(!ref||ref===r||deleted.has(ref._i))return null;
+ if(!refs)return why(r)?null:r;
+ // A reference protected by a complete archived media set must remain intact.
+ if(setKeep.has(ref._i)||(!activeScan&&memberSets.has(ref._i))||
+    (activeScan&&baseline.setRefs.has(ref._archive))||
+    ref[1].startsWith('._')||ref[5]==='Metadata macOS'||r[1].startsWith('._'))return null;
+ return ref;
+}
+function stillAvailable(t,r,refs,expected){
+ if(!pairTab(t))return canDelete(t,r);
+ return !!pairTarget(t,r,refs)&&keeper(r)._i===expected;
+}
+function selectionText(){
+ const ids=new Set();let bytes=0;
+ for(const r of checkedRows.values()){
+  const targets=tab===1?r._parts.filter(f=>!why(f)):[pairTab(tab)?pairTarget(tab,r):r];
+  for(const f of targets)if(f&&!ids.has(f._i)){ids.add(f._i);bytes+=f[2]}
+ }
+ return fmt(checkedRows.size)+' baris · '+fmt(ids.size)+(reverseTarget()?' acuan unik':' file')+' · '+size(bytes);
+}
+function syncChecks(){
+ const pair=pairTab(tab),refs=reverseTarget(),regular=tab!==5&&tab!==3;
+ if(pair)$('title').textContent=refs?'Acuan simpan untuk ditinjau':panels[tab][1];
+ $('targetBar').hidden=!pair;
+ $('targetNote').textContent=refs?'Salinan tetap disimpan. Acuan yang sama hanya dihapus sekali.':'Acuan simpan tetap di lokasinya.';
+ for(const id of ['copies','references'])$(id).disabled=running;
+ $('trashChecked').hidden=!regular;$('resetChecked').hidden=!regular||!checkedRows.size;
+ $('trashChecked').textContent=refs?'Hapus acuan tercentang':pair?'Hapus salinan tercentang':'Hapus tercentang';
+ $('trashChecked').disabled=running||!checkedRows.size;
+ $('resetChecked').disabled=running;
+ $('results').classList.toggle('targetRight',refs);
+ $('results').classList.toggle('pair',pair);
+}
+function tableActions(){
+ for(const id of ['copies','references'])$(id).onchange=()=>{checkedRows.clear();show()};
+ $('resetChecked').onclick=()=>{checkedRows.clear();show()};
+ $('trashChecked').onclick=()=>{
+  if(running||!checkedRows.size||tab===3||tab===5)return;
+  const selection=[...checkedRows.values()];
+  if(native){startPlan(tab,selection,true,reverseTarget());return}
+  const ids=selection.map(r=>[r._i,pairTab(tab)?keeper(r)._i:null]);
+  const req={a:'checked',t:tab,refs:reverseTarget(),ids};
+  if(encodeURIComponent(JSON.stringify(req)).length>11000){
+   tell('Pilihan terlalu besar untuk dikirim dari browser. Gunakan Kelola Data Ext.app untuk memilih lebih banyak baris.');return
+  }
+  outside(req);
+ };
+}
+function mountChecks(lo,hi){
+ if(tab===3||hi===lo)return;
+ const grid=$('results').children;
+ let total=0,marked=0;
+ function insert(el,index,n,k,label){
+  const cb=document.createElement('input');
+  cb.type='checkbox';cb.disabled=running||!n;cb.checked=k>0&&k===n;cb.indeterminate=k>0&&k<n;
+  cb.title=label;cb.setAttribute('aria-label',label);
+  if(index===null)cb.id='pageCheck';else cb.dataset.row=index;
+  el.classList.add('selectable');el.classList.toggle('marked',k>0&&index!==null);
+  el.prepend(cb);
+ }
+ for(let i=lo;i<hi;i++){
+  const r=shown[i];
+  const n=tab===5?r._parts.filter(allowed).length:Number(canDelete(tab,r));
+  const k=tab===5?chosen(r).length:Number(checkedRows.has(r._i));
+  total+=n;marked+=k;
+  const name=tab===5?r[2].join(', '):tab===1?r[0]:full(reverseTarget()?keeper(r):r);
+  insert(grid[i-lo+1],i,n,k,(n?'Pilih untuk dihapus · ':'Dilindungi · ')+name);
+ }
+ insert(grid[0],null,total,marked,'Pilih semua yang bisa dihapus di halaman ini');
+ if(pairTab(tab)){
+  const heads=grid[0].querySelectorAll('div');
+  heads[0].textContent=reverseTarget()?'Simpan · Salinan':'Hapus · Salinan';
+  heads[1].textContent=reverseTarget()?'Hapus · Acuan simpan':'Simpan · Acuan simpan';
+ }
+}
+function toggleRows(input){
+ if(running)return;
+ const all=input.id==='pageCheck',start=all?page*limit:Number(input.dataset.row);
+ for(const r of shown.slice(start,start+(all?limit:1))){
+  if(tab===5){
+   for(const f of r._parts)if(allowed(f)){
+    if(input.checked)picked.add(f._i);else picked.delete(f._i);
+   }
+  }else if(canDelete(tab,r)){
+   if(input.checked)checkedRows.set(r._i,r);else checkedRows.delete(r._i);
+  }
+ }
+ show();
+ $('results').querySelector(all?'#pageCheck':'[data-row="'+start+'"]')?.focus({preventScroll:true});
 }
 
 try{init()}catch(e){$('load').className='error';$('load').textContent='Indeks tidak bisa dimuat.';console.error(e)}

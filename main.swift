@@ -19,11 +19,14 @@ func alert(_ title:String,_ info:String){
 func confirm(_ req:Request,_ location:String)->Bool{
     let all=req.units.flatMap{$0},n=all.count
     let unique=all.filter{$0.ref.isEmpty}.count
-    let serious=req.multi || req.media==true || req.technical || unique>0 || all.contains{$0.role==6}
+    let serious=req.references==true || req.multi || req.media==true || req.technical || unique>0 || all.contains{$0.role==6}
     let a=NSAlert()
     a.alertStyle = .warning
     a.messageText="Pindahkan "+number(n)+" file ke Sampah?"
     var text="\(location)\n\(req.scope)\n\(bytes(all.reduce(0){$0+$1.n})) dalam "+number(req.units.count)+" pilihan."
+    if req.references==true {
+        text+="\nAcuan simpan akan dihapus. Salinan di jalur Simpan akan dipertahankan. Periksa lokasi dan file pendampingnya."
+    }
     if req.media==true {
         let effects=all.filter{$0.p.lowercased().hasSuffix(".aae")}.count
         let enhanced=all.filter{!$0.p.lowercased().hasSuffix(".aae") && ($0.p as NSString).lastPathComponent.lowercased().hasPrefix("img_e")}.count

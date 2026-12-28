@@ -23,3 +23,29 @@ input[type=checkbox]:disabled{cursor:default}
 header{padding:15px 0}.bar{margin:8px 0}nav{margin-bottom:13px}#hint{margin:5px 0 13px}.toolbar{padding:9px 0}
 @media(max-width:830px){.choices label{padding:10px;gap:8px}.choices code{display:block;margin-left:0}}
 @media(max-width:700px){.grid.mediaRow{grid-template-columns:minmax(0,1fr) auto}.choices{grid-template-columns:1fr;gap:7px}.choices code{display:inline;margin-left:4px}.folderActions{gap:8px}.folderActions label{width:100%}.hero h1{font-size:30px}}
+#targetBar,.targetOptions,.targetOptions label{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#targetBar{margin-top:16px;font-size:13px;gap:12px}
+.targetOptions{gap:3px;padding:3px;border-radius:10px;background:#e3ebe6}
+.targetOptions label{padding:6px 10px;border-radius:7px;cursor:pointer;gap:6px}
+.targetOptions label:has(input:checked){background:white;color:#982f24;font-weight:600;box-shadow:0 1px 3px #16382b20}
+.targetOptions input{accent-color:#a43127;margin:0;padding:0}
+#targetNote{color:var(--sub)}
+#trashChecked:not(:disabled){background:#a43127;color:white;border-color:#a43127}
+#trashChecked:not(:disabled):hover{background:#84261e}
+#results .grid.selectable{padding-left:48px;position:relative}
+#results .grid.selectable>input{position:absolute;top:16px;left:16px}
+#results .grid.titles.selectable>input{top:11px}
+#results .grid.marked{background:#eaf5ee;box-shadow:inset 3px 0 var(--teal)}
+#results.pair:not(.targetRight) .titles div:first-of-type,#results.targetRight .titles div:nth-of-type(2){color:#982f24}
+#results.pair:not(.targetRight) .marked div:first-of-type:not(.acts),#results.targetRight .marked>div:nth-of-type(2){color:#922f25}
+.grid .number button.trash{white-space:normal}
+@media(max-width:700px){
+ #results .grid.titles.selectable{display:flex;align-items:center;min-height:40px}
+ #results .grid.titles.selectable>div:first-of-type{display:none}
+ #results .grid.titles.selectable:after{content:'Pilih halaman ini'}
+ #results .grid.titles.selectable>div{display:none}
+ #results .grid.selectable>div:nth-of-type(2){grid-row:2;grid-column:1/-1}
+ #results .grid.selectable>div:first-of-type{grid-row:1;grid-column:1}
+ #results .grid.selectable>div:first-of-type:before{display:none}
+ #results .grid.selectable>div:nth-of-type(2):before{content:attr(data-mobile);display:block;color:var(--sub);font-size:11px;font-weight:600;margin-bottom:3px}
+}

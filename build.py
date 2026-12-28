@@ -19,6 +19,7 @@ h=h.replace('<div id="cmdbar">','''<section id="mediaBox" hidden aria-label="Pil
 <div id="cmdbar">''')
 h=h.replace('<details><summary>Cara membaca hasil', '''<details><summary>Cara memilih folder dan menghapus bagian set media</summary>
 <p>Gunakan Pilih folder di aplikasi Mac. Pemindaian hanya mencakup folder pilihan dan subfoldernya. Matikan verifikasi SHA-256 untuk langsung mengelompokkan berdasarkan nama dan ukuran. Aktifkan untuk membandingkan isi file berukuran sama. Hanya isi yang sama dinyatakan identik. Tautan, paket aplikasi, metadata ._, folder sistem dan folder laporan dilewati.</p>
+<p>Centang awal baris atau gunakan kotak di kepala tabel untuk memilih halaman ini. Pilihan tetap tersimpan saat berpindah halaman. Mengubah filter atau target akan mengosongkannya. Di Duplikat dan Perlu dijaga, pilihan Acuan simpan mempertahankan salinan pada baris yang dipilih. Jika satu acuan muncul beberapa kali, hanya satu file acuan yang dipindahkan. Periksa jalur Hapus dan Simpan di konfirmasi.</p>
 <p>Dalam folder pilihan, Set media menampilkan file IMG_ dan .AAE, termasuk yang tidak memiliki pasangan. Efek memilih .AAE saja. Enhanced memilih media IMG_E. Original memilih media IMG_ lainnya, termasuk foto dan video Live Photo. Pemilihan jenis mencakup semua halaman yang lolos filter. Centang nama file untuk menyesuaikan. Mengubah filter atau folder mengosongkan pilihan. Hapus pilihan di satu baris hanya memproses berkas yang dicentang pada baris tersebut.</p>
 <p>Pemindahan ke Sampah memerlukan konfirmasi dan dapat dihentikan. Memindahkan .AAE dapat menghilangkan informasi edit. Menghapus Original dapat memisahkan pasangan foto dan video. Simpan cadangan terpisah terutama untuk file tanpa acuan terverifikasi.</p></details>
 <div id="originNotes"><details><summary>Cara membaca hasil''')
@@ -35,6 +36,6 @@ Path('Digest.swift').write_text('let pinnedHash = "'+digest+'"\n')
 app=Path('Kelola Data Ext.app/Contents')
 (app/'MacOS').mkdir(parents=True,exist_ok=True)
 info=plistlib.loads(Path('Info.plist').read_bytes())
-info.update(CFBundleVersion='2',CFBundleShortVersionString='2.0',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
+info.update(CFBundleVersion='3',CFBundleShortVersionString='2.1',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
 print(digest)

@@ -57,7 +57,15 @@ details{border-top:1px solid var(--rule);padding:15px 0;color:var(--sub);font-si
 <label id="areaLabel">Folder utama<select id="area"></select></label>
 <label>Urutkan<select id="order"><option value="big">Terbesar dahulu</option><option value="small">Terkecil dahulu</option><option value="az">Nama A–Z</option></select></label>
 <button id="reset">Atur ulang</button></div>
-<div id="cmdbar"><button class="trash" id="bulk" disabled>Hapus semua di kategori</button><span id="scope" class="small"></span><button id="refresh" hidden>Periksa pemulihan</button></div>
+<section id="targetBar" hidden>
+<strong>File yang dihapus</strong>
+<div class="targetOptions">
+<label><input name="target" id="copies" type="radio" checked>Salinan</label>
+<label><input name="target" id="references" type="radio">Acuan simpan</label>
+</div>
+<span id="targetNote"></span>
+</section>
+<div id="cmdbar"><button class="trash" id="trashChecked" disabled>Hapus tercentang</button><button id="resetChecked" hidden>Kosongkan pilihan</button><button class="trash" id="bulk" disabled>Hapus semua di kategori</button><span id="scope" class="small"></span><button id="refresh" hidden>Periksa pemulihan</button></div>
 <div class="toolbar"><span id="sum" aria-live="polite"></span><div class="row" id="pages1"></div></div>
 <div id="results"></div><div class="end"><span id="range"></span><div class="row" id="pages2"></div></div>
 </section>
