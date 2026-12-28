@@ -1,0 +1,78 @@
+/* Aceternity Style — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --canvas: #0a0a0a; /* Page background. Never light. */
+  --card: #000000; /* Card, dock and button fill on canvas. */
+  --grid-line: #171717; /* 40px grid hairlines on canvas. Decorative only. */
+  --neutral-50: #fafafa; /* Card titles, button labels, top of the headline gradient; on canvas or card. */
+  --neutral-300: #d4d4d4; /* Body text on canvas. */
+  --neutral-400: #a3a3a3; /* Bottom of the headline gradient; icons on card. */
+  --zinc-400: #a1a1aa; /* Secondary text on card. */
+  --border: #ffffff33; /* 1px card edge (white at 20%). Decorative: never the only sign of a control or state. */
+  --hover-panel: #1e293bcc; /* Slate-800 at 80%, behind a hovered or focused card. */
+  --spotlight: #ffffff; /* Spotlight ellipse, always at 21% opacity and blurred. */
+  --sky-500: #0ea5e9; /* Moving Border glow and the solid focus ring. */
+  --beam-cyan: #18ccfc; /* Background Beams gradient start. Light only, never text. */
+  --beam-indigo: #6344f5; /* Background Beams gradient middle. Light only, never text. */
+  --beam-purple: #ae48ff; /* Background Beams gradient end. Light only, never text. */
+}
+:root {
+  --space-4: 4px; /* Hairline gaps. */
+  --space-8: 8px; /* Hover panel inset. */
+  --space-16: 16px; /* Card gaps and dock items. */
+  --space-24: 24px; /* Card padding. */
+  --space-40: 40px; /* Grid cell and section gutters. */
+  --space-96: 96px; /* Section block padding on wide screens. */
+  --radius-card: 16px; /* Hover and moving cards. */
+  --radius-panel: 24px; /* Hover panel behind a card. */
+  --radius-button: 28px; /* Moving Border button (1.75rem). */
+  --radius-full: 9999px; /* Dock items. */
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --text-display: 700 72px/1.05 var(--font-sans); /* Hero headline, gradient clipped. Scale fluidly down to 36px. */
+  --text-heading: 700 36px/1.15 var(--font-sans); /* Section headline. */
+  --text-card-title: 700 16px/24px var(--font-sans); /* Card titles, wide tracking. */
+  --text-body: 400 16px/28px var(--font-sans); /* Body copy in neutral-300. No glow. */
+  --text-card-body: 400 14px/22px var(--font-sans); /* Card text in zinc-400. */
+  --text-label: 500 14px/20px var(--font-sans); /* Buttons and dock tooltips. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 72px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.card-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

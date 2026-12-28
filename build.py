@@ -1,7 +1,9 @@
 from pathlib import Path
 import hashlib,plistlib
 h=Path('shell.html').read_text()
-h=h.replace('</style>',Path('components.css').read_text()+'</style>')
+styles=['components.css','ui/tokens.css','ui/aceternity.css','ui/workspace.css']
+h=h.replace('</style>', '\n'.join(Path(f).read_text() for f in styles)+'</style>')
+h=h.replace('@@WORKSPACE@@',Path('ui/workspace.html').read_text())
 h=h.replace('<div class="hero">','''<section id="folderbar" aria-label="Lokasi analisis">
 <div class="folderHere"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>
 <div><span class="cap" id="sourceLabel">Beranda</span><strong id="folderName">Belum ada folder</strong></div></div>
@@ -25,7 +27,7 @@ h=h.replace('<details><summary>Cara membaca hasil', '''<details><summary>Cara me
 <div id="originNotes"><details><summary>Cara membaca hasil''')
 h=h.replace('<div class="foot" id="exports">','</div><div class="foot" id="exports">')
 h=h.replace('Pengaturan','Pengaturan')
-js=Path('app.js').read_text()
+js=Path('ui/workspace.js').read_text()+'\n'+Path('app.js').read_text()
 assert '</script>' not in js
 p=Path('Kelola Data Ext.app/Contents/Resources/Buka Indeks.html')
 p.parent.mkdir(parents=True, exist_ok=True)
@@ -36,6 +38,6 @@ Path('Digest.swift').write_text('let pinnedHash = "'+digest+'"\n')
 app=Path('Kelola Data Ext.app/Contents')
 (app/'MacOS').mkdir(parents=True,exist_ok=True)
 info=plistlib.loads(Path('Info.plist').read_bytes())
-info.update(CFBundleVersion='3',CFBundleShortVersionString='2.1',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
+info.update(CFBundleVersion='4',CFBundleShortVersionString='2.2',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
 print(digest)

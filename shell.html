@@ -41,13 +41,13 @@ details{border-top:1px solid var(--rule);padding:15px 0;color:var(--sub);font-si
 #cmdbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0 0}#cmdbar button{font-size:13px;padding:7px 11px}#cmdbar #scope{flex:1;min-width:170px}.grid .guard{font-size:11px;white-space:normal;background:#f1f4f2;padding:4px 6px;border-radius:6px;text-align:center;margin-top:10px}.toolbar{padding-top:13px}
 @media(max-width:700px){#bridge,#notice{align-items:flex-start;flex-wrap:wrap}#cmdbar{gap:7px}.acts select{width:100%}.grid .number{max-width:98px}.grid button.trash{white-space:normal}}
 </style></head>
-<body><main>
-<header><div class="brand"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="26" height="24" rx="6"/><path d="M2 17h26M7 22h6m8 0h2"/></svg>Data Ext</div><span id="date">Indeks lokal</span></header>
+<body class="ace"><main>
+@@WORKSPACE@@
+
+<aside id="bridge" hidden><span>Untuk memindai dan mengelola file, gunakan aplikasi Mac.</span><button id="launch">Buka aplikasi Mac</button></aside>
 <div id="load" role="status">Membuka indeks lokal…</div>
 <section id="app" hidden>
 <div class="hero"><div><div class="cap" id="cap"></div><h1>Indeks penyimpanan</h1><p id="intro"></p></div><aside id="capacity"></aside></div>
-<aside id="bridge" hidden><span>Gunakan <strong>Kelola Data Ext.app</strong> di folder laporan untuk mengakses Finder, Preview, dan Sampah. Jika browser memblokir tombol, buka aplikasi langsung di Finder.</span><button id="launch">Buka aplikasi Mac</button></aside>
-<div id="notice" hidden role="status"><span id="noticeText"></span><button id="stop" hidden>Hentikan</button><button id="dismiss">Tutup</button></div>
 <nav aria-label="Bagian indeks" id="tabs"></nav>
 <section id="view"><div class="head"><h2 id="title"></h2><a id="csv" class="small" download></a></div>
 <p id="hint"></p>

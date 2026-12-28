@@ -27,10 +27,10 @@ extension Controller {
             DispatchQueue.global(qos:.userInitiated).async{[self] in
                 defer{ProcessInfo.processInfo.endActivity(hold)}
                 do{
-                    let scan=try next.scan(verify,home:home,notify:{[weak self] text in
-                        DispatchQueue.main.async{self?.status("scanning",text)}
+                    let scan=try next.scan(verify,home:home,notify:{[weak self] text,phase,percent in
+                        DispatchQueue.main.async{self?.status("scanning",text,phase:phase,percent:percent)}
                     })
-                    DispatchQueue.main.async{[self] in status("scanning","Menyusun indeks dan set media…")}
+                    DispatchQueue.main.async{[self] in status("scanning","Mengelompokkan kategori dan set media…",phase:"index")}
                     let data=try JSONEncoder().encode(scan)
                     guard let raw=String(data:data,encoding:.utf8) else{throw Issue("Hasil pemindaian tidak dapat dimuat.")}
                     DispatchQueue.main.async{[self] in

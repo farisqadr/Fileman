@@ -1,42 +1,124 @@
 # Kelola Data Ext
 
-Aplikasi macOS berbahasa Indonesia untuk meninjau isi folder di Mac atau disk eksternal. Pemindaian berlangsung lokal. Aplikasi dimulai dengan indeks kosong dan hanya memindai folder yang Anda pilih.
+**Pengelola duplikat untuk macOS.** Pindai folder di Mac atau disk eksternal, bandingkan file, lalu pilih salinan yang ingin dipertahankan. Seluruh proses berlangsung di Mac Anda.
 
-## Menjalankan dari sumber
+**Versi 2.2** · macOS 13+ · Swift, AppKit & WebKit · Antarmuka Bahasa Indonesia
 
-Gunakan macOS 13 atau lebih baru dengan Xcode Command Line Tools (Swift dan codesign) serta Python 3. Dari direktori proyek, jalankan
+[Instalasi](#instalasi) · [Panduan cepat](#panduan-cepat) · [Keamanan file](#keamanan-file) · [Pengembangan](#pengembangan) · [Kontribusi](#kontribusi)
+
+![Beranda Kelola Data Ext dengan tombol Pilih folder, verifikasi SHA-256, dan panduan tiga langkah](docs/beranda.png)
+
+## Fitur
+
+| Fitur | Cara kerja |
+| --- | --- |
+| Pemindaian lokal | Pilih folder beserta subfoldernya. Pantau jumlah file saat dibaca dan progres verifikasi isi. |
+| Pemeriksaan duplikat | Kelompokkan file tidak kosong berdasarkan ukuran, lalu bandingkan isi dengan SHA-256. |
+| Tinjauan berdampingan | Bandingkan jalur salinan dan acuan. Tampilkan file di Finder atau tinjau isinya lewat Preview dan Quick Look. |
+| Set media | Kelompokkan file IMG_ berdasarkan nama dan folder. Pilih efek, hasil edit, atau file asli secara terpisah. |
+| Penghapusan selektif | Centang baris lintas halaman, pilih sisi yang akan dihapus, lalu periksa daftar sebelum memindahkan file ke Sampah. |
+| Aksesibilitas | Jeda animasi tanpa menghentikan pekerjaan. Antarmuka juga mengikuti pengaturan Kurangi Gerakan di macOS. |
+
+## Instalasi
+
+Siapkan Mac dengan macOS 13 atau lebih baru, Xcode Command Line Tools, Git, dan Python 3. Akses baca ke repositori diperlukan untuk melakukan kloning.
+
+Jika Command Line Tools belum terpasang, jalankan `xcode-select --install` dan selesaikan instalasi. Kemudian jalankan perintah berikut di Terminal.
 
 ```sh
+git clone https://github.com/farisqadr/kelola-data-ext.git
+cd kelola-data-ext
 bash build.sh
 open "Kelola Data Ext.app"
 ```
 
-Skrip merakit antarmuka HTML, CSS, dan JavaScript di dalam bundel aplikasi, membuat checksum, mengompilasi Swift, lalu menandatangani aplikasi secara lokal (ad hoc). Jalankan ulang setelah mengubah sumber.
+Skrip merakit antarmuka di dalam bundel aplikasi, membuat checksum, mengompilasi Swift, lalu menandatangani dan memeriksa aplikasi secara lokal (*ad hoc*). Build lokal ini tidak dinotarisasi. Node.js hanya diperlukan untuk uji antarmuka.
 
-## Meninjau file
+## Panduan cepat
 
-1. Klik **Pilih folder…**. Biarkan **Verifikasi duplikat** aktif untuk membandingkan isi file berukuran sama dengan SHA-256. Pemindaian cepat tanpa verifikasi tidak memastikan duplikat.
-2. Gunakan pencarian dan filter kategori. Buka lokasi dengan **Finder** atau tinjau isi dengan **Preview** dan Quick Look.
-3. Di **Set media**, centang Efek (`.AAE`), Enhanced (`IMG_E…`), atau Original (`IMG_…` lainnya). Periksa setiap pilihan. Nama yang mirip tidak menjamin isi identik.
-4. Tinjau jumlah file sebelum mengonfirmasi pemindahan ke Sampah. Pilihan massal mencakup semua halaman sesuai filter dan dapat mencakup file unik. Menghapus pendamping .AAE dapat menghilangkan informasi edit. Simpan cadangan terpisah.
-5. Setelah ada perubahan, klik **Pindai ulang** untuk memperbarui hasil.
+1. **Pilih folder.** Mulai dari folder kecil. Biarkan verifikasi SHA-256 aktif untuk mencari duplikat. Matikan jika Anda hanya memerlukan daftar file dan ukuran.
+2. **Bandingkan hasil.** Buka tab **Duplikat**, lalu periksa kedua jalur. Gunakan **Finder** untuk melihat lokasinya dan **Preview** untuk memeriksa isi.
+3. **Tentukan target.** Pilihan **Salinan** menghapus file di kolom salinan. Pilihan **Acuan simpan** menghapus acuan dan mempertahankan salinan pada baris yang dipilih. Acuan yang muncul berulang hanya dihitung sekali.
+4. **Centang dan konfirmasi.** Gunakan tombol hapus tercentang. Periksa jalur **Hapus** dan **Simpan**. Untuk penghapusan massal atau perubahan acuan, ketik jumlah file sesuai dialog konfirmasi.
+5. **Periksa kembali.** Klik **Pindai ulang** untuk memperbarui statistik. Klik **Panduan** di sudut kanan atas kapan saja untuk membuka petunjuk singkat.
 
-Indeks pribadi, laporan CSV, serta hasil build tidak disertakan. Aplikasi menggunakan AppKit dan WebKit tanpa dependensi pihak ketiga.
+![Contoh perbandingan salinan di Unduhan dan acuan di Arsip dengan satu baris tercentang](docs/duplikat.png)
 
-## Uji pemindai
+*Tangkapan layar memakai data contoh. Aplikasi hasil build dimulai dengan indeks kosong.*
 
-Setelah build, perintah berikut memeriksa tiga file sementara dengan ukuran sama. Dua berisi data identik dan satu berbeda.
+### Cakupan pilihan
+
+- Ceklis di kepala tabel memilih baris yang memenuhi syarat pada **halaman aktif**. Pindah halaman mempertahankan pilihan. Mengganti filter, urutan, tab, folder, atau target penghapusan akan membatalkannya.
+- **Hapus semua di kategori** mencakup **seluruh halaman** yang cocok dengan filter. Tab **Semua file** dapat memuat file unik. Di **Kandidat lain**, satu baris dapat mewakili isi folder.
+- Di **Set media**, ceklis awal baris memilih anggota set yang memenuhi syarat. Ceklis jenis berlaku untuk seluruh hasil filter.
+
+### Set media
+
+| Pilihan | Contoh | Hal yang perlu diperiksa |
+| --- | --- | --- |
+| Efek | `IMG_0123.AAE` | Menghapus file pendamping bisa menghilangkan informasi edit. |
+| Enhanced | `IMG_E0123.JPG` | Pastikan hasil edit yang ingin disimpan tetap tersedia. |
+| Original | `IMG_0123.HEIC`, `IMG_0123.MOV` | Foto dan video dapat membentuk satu Live Photo. |
+
+Pengelompokan berdasarkan nama membantu peninjauan. Nama yang mirip tidak membuktikan bahwa dua file identik.
+
+## Keamanan file
+
+> [!IMPORTANT]
+> Simpan cadangan terpisah sebelum melakukan penghapusan massal. File yang isinya identik bisa memiliki metadata berbeda atau diperlukan oleh aplikasi dan cadangan lain.
+
+- Pemindaian tidak mengubah file sumber. Aplikasi melewati tautan, sebagian folder sistem, paket aplikasi, dan metadata berawalan `._`.
+- Saat menghapus duplikat, aplikasi memeriksa ulang file target dan pasangannya. Pasangan yang berubah atau tidak dapat diverifikasi akan dilewati. Untuk file tanpa acuan, periksa sendiri apakah cadangan tersedia.
+- **Hentikan** menghentikan pekerjaan yang tersisa. File yang sudah dipindahkan tetap di Sampah. Aplikasi tidak mengosongkannya secara otomatis.
+- Untuk memulihkan, buka Sampah di Finder, pilih file, gunakan **Kembalikan**, lalu pindai ulang folder.
+- Indeks pemindaian folder disimpan dalam memori. Jangan sertakan indeks, CSV, nama file pribadi, atau jalur asli dalam laporan masalah.
+
+## Pengembangan
+
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| [main.swift](main.swift) dan [FolderUI.swift](FolderUI.swift) | Jendela macOS, pemilih folder, komunikasi WebKit, konfirmasi dan status pekerjaan |
+| [Scanner.swift](Scanner.swift) | Penelusuran direktori dan verifikasi SHA-256 |
+| [Engine.swift](Engine.swift) | Pemeriksaan jalur, validasi rencana dan pemindahan ke Sampah |
+| [app.js](app.js), [shell.html](shell.html), [components.css](components.css) | Tabel, filter, pilihan dan set media |
+| [ui/](ui/) | Beranda, panduan, indikator progres dan tema Aceternity Style berbasis CSS |
+| [build.py](build.py) dan [build.sh](build.sh) | Perakitan sumber daya, kompilasi dan tanda tangan lokal |
+
+Jalankan kembali `bash build.sh` setelah mengubah kode atau tampilan. Jangan mengedit HTML hasil build secara langsung karena aplikasi memeriksa checksum saat dibuka.
+
+### Pengujian
+
+Setelah build, jalankan uji Swift untuk memeriksa file contoh berukuran sama, pasangan yang berubah, serta rencana yang ikut menghapus acuan pengganti.
 
 ```sh
 swiftc -module-cache-path "$PWD/cache" tests/main.swift Engine.swift Scanner.swift -o cache/test-scan
 cache/test-scan
 ```
 
-## Menghapus file tercentang
+Untuk menguji antarmuka, siapkan Node.js, npm, dan Google Chrome. Pasang Playwright Core di folder cache lokal.
 
-- Di **Duplikat** atau **Perlu dijaga**, pilih **Salinan** (default) atau **Acuan simpan** sebagai target penghapusan. Salinan pada baris yang dipilih menjadi pengganti jika acuannya dihapus. Satu acuan yang muncul berulang hanya dihitung sekali.
-- Centang baris satu per satu atau gunakan ceklis di kepala tabel untuk halaman aktif. Pilihan tetap ada saat berpindah halaman. Mengubah filter, urutan, tab atau target akan mengosongkan pilihan.
-- Klik tombol hapus tercentang, lalu periksa jalur **Hapus** dan **Simpan**. Untuk penghapusan massal atau perubahan acuan, ketik jumlah file sesuai konfirmasi. Aplikasi memeriksa kembali kedua file dengan SHA-256 dan melewati pasangan yang tidak cocok.
-- Pada **Set media**, ceklis awal baris memilih semua anggota yang memenuhi syarat. Pada **Kandidat lain**, satu baris bisa mewakili isi folder. Pada **Semua file**, pilihan dapat mencakup file unik. Tab **Folder** hanya untuk navigasi.
+```sh
+npm install --prefix cache/ui --no-save playwright-core@1.57.0
+NODE_PATH="$PWD/cache/ui/node_modules" node tests/ui.cjs
+```
 
-Untuk uji antarmuka opsional, siapkan Node.js, Google Chrome dan modul `playwright-core`, lalu jalankan `node tests/ui.cjs` setelah build. Pengujian memakai data contoh dan menampung permintaan penghapusan tanpa meneruskannya ke macOS.
+Uji antarmuka memakai data sintetis dan menyimulasikan komunikasi dengan macOS. Permintaan penghapusan tidak diteruskan ke Finder.
+
+## Pemecahan masalah
+
+| Gejala | Tindakan |
+| --- | --- |
+| Folder terlihat kosong | Periksa akses folder di macOS dan jumlah entri yang dilewati. Pilih folder data biasa di luar paket aplikasi. |
+| Duplikat tidak muncul | Hapus filter dan pindai ulang dengan SHA-256 aktif. Periksa apakah proses sebelumnya dihentikan. |
+| File dilewati saat pembersihan | Pastikan disk masih terhubung, lalu pindai ulang. Periksa keberadaan dan isi kedua file. |
+| Antarmuka gagal dimuat | Bangun ulang dari direktori proyek agar sumber daya dan checksum cocok. |
+
+## Kontribusi
+
+Pemilik akses repositori dapat membuka [issue](https://github.com/farisqadr/kelola-data-ext/issues) dengan versi macOS, langkah reproduksi, hasil yang diharapkan, dan hasil aktual. Gunakan data contoh untuk menunjukkan masalah.
+
+Untuk mengusulkan perubahan, buat branch dari `main`, sertakan tes yang relevan, lalu buka pull request dengan ringkasan perubahan dan hasil pengujian. Untuk perubahan pada pembersihan, jelaskan file mana yang akan dipertahankan dan bagaimana aplikasi menangani kegagalan.
+
+## Lisensi
+
+Pemilik proyek belum menetapkan lisensi sumber terbuka. Hubungi pemilik repositori untuk izin penggunaan ulang atau distribusi.

@@ -25,6 +25,7 @@ function getpath(r){return tab===5?clipPath(r[0],r[2].join(' ')):tab===1||tab===
 function getsize(r){return tab===1?r[6]:tab===5?r._parts.reduce((n,f)=>n+(deleted.has(f._i)?0:f[2]),0):tab===3?r[3]:r[2]}
 function cat(r){return tab===5?(r[2].some(x=>x.toLowerCase().endsWith('.aae'))?'Dengan riwayat edit':r[2].length===1?'Tanpa pasangan':'Tanpa .AAE'):tab===1?r[1]:tab===2?r[5]:tab===3?(r[0].includes('/')?'Subfolder':'Folder utama'):labels[r[7]]}
 function choose(i,q='',c=''){
+ showHome(false);
  clearTimeout(delayFilter);picked.clear();$('copies').checked=true;tab=i;const panel=panels[i];
  const extraSort=$('order').querySelector('option[value="review"]');if(extraSort)extraSort.remove();
  if(i===3)$('order').add(new Option('Potensi terbesar','review'));
@@ -59,7 +60,7 @@ let fileIDs=new Map(), memberSets=new Map(),setKeep=new Set(),deleted=new Set(),
 const send=msg=>window.webkit.messageHandlers.diskIndex.postMessage({...msg,token});
 function tell(msg,sticky=false){
  $('notice').hidden=false;$('noticeText').textContent=msg;
- $('stop').hidden=!sticky;$('dismiss').hidden=sticky;
+ $('dismiss').hidden=sticky;
 }
 function outside(msg){
  const uri='keloladataext://action?data='+encodeURIComponent(JSON.stringify(msg));
@@ -108,7 +109,7 @@ function readyIndex(){
  $('bridge').hidden=native;
  $('launch').onclick=()=>outside({a:'open'});
  $('dismiss').onclick=()=>$('notice').hidden=true;
- $('stop').onclick=()=>{send({op:'stop'});$('noticeText').textContent='Menghentikan proses setelah pemeriksaan yang sedang berjalan…'};
+
  $('refresh').onclick=()=>{if(native)send({op:'restore',items:Array.from(deleted,i=>({i,p:full(files[i])}))})};
  $('bulk').onclick=()=>{
   if(tab===5){requestMedia(shown.filter(r=>chosen(r).length),true);return}
@@ -281,8 +282,15 @@ function displayStatus(event){
  if(kind==='ready'||kind==='switched')setTimeout(checkOldSets,50);
  if(kind==='restore')for(const i of ids)unavailable.delete(i);
 
- if(kind==='scanning'){scanState(true);tell(msg,true);return}
- if(kind==='idle'||kind==='switched'){scanState(false);syncToolbar();if(msg)tell(msg);return}
+ if(kind==='scanning'||kind==='progress'){
+   scanState(true);showActivity(event);return
+ }
+ if(['idle','switched','finish','restore'].includes(kind))$('activity').close();
+ if(kind==='idle'||kind==='switched'){
+   scanState(false);syncToolbar();
+   if(kind==='switched')showHome(!activeScan&&!files.length);
+   if(msg)tell(msg);return
+ }
  if(kind==='finish'||kind==='restore'){scanState(false);picked.clear()}
  if(kind==='ready'||kind==='finish'||kind==='restore'){
    if(kind==='ready'){nativeOK=true;deleted.clear()}
@@ -306,10 +314,11 @@ function displayStatus(event){
    if(kind==='ready'&&!deleted.size)$('notice').hidden=true;
    if(kind==='ready'&&deleted.size)tell(fmt(deleted.size)+' file yang sebelumnya dipindahkan disembunyikan. Pilih folder untuk memeriksa kondisi terkini.');
  }
- if(msg)tell(msg,kind==='progress');
+ if(msg)tell(msg);
 }
 function resultsClick(e){
  const b=e.target.closest('button,a');if(!b)return;
+ if(b.dataset.empty){emptyAction(b.dataset.empty);return}
  if(b.hasAttribute('data-set')){
   const group=data.sets[+b.dataset.set];choose(5,group[2][0]);$('view').scrollIntoView();return;
  }
@@ -336,7 +345,7 @@ function show(){
  syncToolbar();
  const total=Math.max(1,Math.ceil(shown.length/limit)),lo=page*limit,hi=Math.min(shown.length,lo+limit);
  const h=panels[tab][4];
- $('results').innerHTML=shown.length?row(h[0],h[1],h[2],'','titles '+(tab===2?'files':''))+shown.slice(lo,hi).map((r,i)=>render(r,i+lo)).join(''):'<div class="empty">Tidak ada hasil untuk pilihan ini. Coba kata yang lebih pendek atau atur ulang filter.</div>';
+ $('results').innerHTML=shown.length?row(h[0],h[1],h[2],'','titles '+(tab===2?'files':''))+shown.slice(lo,hi).map((r,i)=>render(r,i+lo)).join(''):emptyResults();
  mountChecks(lo,hi);
  $('range').textContent=shown.length?fmt(lo+1)+'–'+fmt(hi)+' dari '+fmt(shown.length):'';
  for(const id of ['pages1','pages2']){
@@ -368,7 +377,7 @@ function init(){
  });
  panels[5][2]='Pilih jenis atau centang file satu per satu. Aplikasi menyimpan acuan dan memeriksa kembali isi salinan sebelum menghapus.';
  panels[5][4]=['File dalam set','Acuan simpan','Terpilih'];
- choose(5);$('load').hidden=true;$('app').hidden=false;if(native)send({op:'ready'});
+ choose(5);$('load').hidden=true;$('app').hidden=false;initWorkspace();if(native)send({op:'ready'});
 }
 let baseline,baselineMap,baseProtected,homeHeader,activeScan=null,token='base',scanning=false;
 const clipPath=(dir,name)=>dir?dir+'/'+name:name;

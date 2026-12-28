@@ -68,7 +68,7 @@ extension Engine{
         guard fstat(fd,&statNow)==0,Mark(statNow)==old,n==old.n else{throw Issue("File berubah.")}
         return h.finalize().map{String(format:"%02x",$0)}.joined()
     }
-    func scan(_ verify:Bool,home:URL,notify:@escaping(String)->Void)throws ->Scan{
+    func scan(_ verify:Bool,home:URL,notify:@escaping(String,String,Int?)->Void)throws ->Scan{
         try checkVolume()
         var out=Scan()
         out.named=root.lastPathComponent;out.path=root.path
@@ -127,7 +127,7 @@ extension Engine{
                     if mark.n>0{frequency[mark.n,default:0]+=1}
                 }else{out.skipped+=1}
                 if Date().timeIntervalSince(last)>0.45{
-                    last=Date();notify("Membaca \(out.list.count) file · \(out.dirs) folder")
+                    last=Date();notify("Membaca \(out.list.count) file · \(out.dirs) folder","read",nil)
                 }
             }
         }
@@ -140,7 +140,7 @@ extension Engine{
         out.targets=work.count
         out.totalBytes=work.reduce(Int64(0)){$0+out.list[$1].size}
         if verify{
-            notify("Membandingkan \(work.count) file berukuran sama. Hentikan untuk melihat hasil sementara.")
+            notify("Membandingkan \(work.count) file berukuran sama. Hentikan untuk melihat hasil sementara.","hash",0)
             work.sort{index[out.list[$0].path]!.id < index[out.list[$1].path]!.id}
             last=Date.distantPast
             var read:Int64=0
@@ -152,7 +152,7 @@ extension Engine{
                         read+=n
                         if Date().timeIntervalSince(last)>0.4{
                             last=Date()
-                            notify("SHA-256 · \(out.compared) / \(out.targets) file · \(ByteCountFormatter.string(fromByteCount:read,countStyle:.decimal)) dari \(ByteCountFormatter.string(fromByteCount:out.totalBytes,countStyle:.decimal))")
+                            notify("SHA-256 · \(out.compared) / \(out.targets) file · \(ByteCountFormatter.string(fromByteCount:read,countStyle:.decimal)) dari \(ByteCountFormatter.string(fromByteCount:out.totalBytes,countStyle:.decimal))","hash",Int(Double(read)*100/Double(max(1,out.totalBytes))))
                         }
                     }}
                     out.list[i].sha=hash;out.compared+=1;out.checkedBytes+=out.list[i].size

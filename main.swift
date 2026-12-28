@@ -85,6 +85,7 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
     var quick:Process?
     var report:URL {Bundle.main.bundleURL.deletingLastPathComponent()}
     func applicationDidFinishLaunching(_ note:Notification){
+        NSApp.appearance=NSAppearance(named:.darkAqua)
         do{
             let volume=try report.resourceValues(forKeys:[.volumeUUIDStringKey]).volumeUUIDString ?? ""
             engine=try Engine(report,volume);baseEngine=engine
@@ -146,8 +147,10 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
             if case .failure(let e)=r{NSLog("Indeks: %@",e.localizedDescription)}
         }
     }
-    func status(_ kind:String,_ msg:String,_ ids:[Int]=[]){
-        js("displayStatus(eventData)",["eventData":["kind":kind,"msg":msg,"ids":ids] as [String:Any]])
+    func status(_ kind:String,_ msg:String,_ ids:[Int]=[],phase:String="",percent:Int?=nil){
+        var event:[String:Any]=["kind":kind,"msg":msg,"ids":ids,"phase":phase]
+        if let percent=percent{event["percent"]=max(0,min(100,percent))}
+        js("displayStatus(eventData)",["eventData":event])
     }
     func application(_ app:NSApplication,open urls:[URL]){
         guard let u=urls.first,u.scheme==scheme,u.host=="action",u.absoluteString.count<12000,
@@ -221,7 +224,7 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
                 }else{preview(urls[0])}
             case "restore":
                 guard let items=body["items"] as? [[String:Any]] else{return}
-                running=true;status("progress","Memeriksa file yang dipulihkan…");engine.reset()
+                running=true;status("progress","Memeriksa file yang dipulihkan…",phase:"restore");engine.reset()
                 DispatchQueue.global(qos:.userInitiated).async{[self] in
                     var restored=[Int]()
                     for it in items{
@@ -275,7 +278,7 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
                 let result=try engine.run(req,progress:{[self] seen,n,done,total,name in
                     DispatchQueue.main.async{[self] in
                         let extra=total>0 ? " · "+bytes(done)+" / "+bytes(total)+" diperiksa" : ""
-                        status("progress",number(seen)+" / "+number(n)+" file"+extra+" · "+name)
+                        status("progress",number(seen)+" / "+number(n)+" file"+extra+" · "+name,phase:"clean",percent:seen*100/max(n,1))
                     }
                 },record:{[self] ids in
                     DispatchQueue.main.async{[self] in remember(ids,removed:true)}

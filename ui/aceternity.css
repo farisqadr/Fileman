@@ -1,0 +1,69 @@
+/* Aceternity-style effects in plain CSS. Dark only. */
+.ace{background:var(--canvas,#0a0a0a);color:var(--neutral-300,#d4d4d4);font-family:var(--font-sans,Inter, ui-sans-serif, system-ui, sans-serif);font-size:16px;line-height:28px}
+.ace *,.ace *::before,.ace *::after{box-sizing:border-box}
+.ace a,.ace button{font:inherit}
+.ace :focus-visible{outline:2px solid var(--sky-500,#0ea5e9);outline-offset:3px}
+.ace-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ace-grid{background-image:linear-gradient(var(--grid-line,#171717) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line,#171717) 1px,transparent 1px);background-size:var(--space-40,40px) var(--space-40,40px)}
+.ace-headline{margin:0;font-size:clamp(36px,8vw,72px);line-height:1.1;font-weight:700;padding-bottom:.08em;background:linear-gradient(180deg,var(--neutral-50,#fafafa),var(--neutral-400,#a3a3a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (forced-colors:active){.ace-headline{background:none;color:CanvasText}}
+.ace-toggle{min-height:44px;padding:0 var(--space-16,16px);border-radius:var(--radius-full,9999px);border:1px solid var(--neutral-400,#a3a3a3);background:var(--card,#000000);color:var(--neutral-50,#fafafa);font-size:14px;cursor:pointer}
+.ace-paused,.ace-paused *{animation-play-state:paused!important}
+
+/* Spotlight */
+.ace-spotlight{position:relative;overflow:hidden;isolation:isolate}
+.ace-spotlight>svg{position:absolute;z-index:-1;pointer-events:none;top:-40%;left:0;width:138%;height:169%;opacity:1;animation:ace-spot 2s ease .75s both}
+@media (min-width:768px){.ace-spotlight>svg{left:15%;width:84%}}
+@keyframes ace-spot{from{opacity:0;transform:translate(-22%,-12%) scale(.5)}to{opacity:1;transform:none}}
+
+/* Background Beams */
+.ace-beams{position:relative;overflow:hidden;isolation:isolate}
+.ace-beams>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.ace-beams .base{fill:none;stroke:var(--border,#ffffff33);stroke-opacity:.3}
+.ace-beams .beam{fill:none;stroke-width:1.5;stroke-dasharray:12 88;stroke-dashoffset:-30;animation:ace-beam 9s linear infinite}
+@keyframes ace-beam{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+
+/* Moving Border */
+.ace-moving{position:relative;display:inline-flex;min-height:64px;min-width:160px;padding:1px;border:0;border-radius:var(--radius-button,28px);background:#1e293b;overflow:hidden;cursor:pointer;text-decoration:none}
+.ace-moving::before{content:"";position:absolute;width:80px;height:80px;background:radial-gradient(var(--sky-500,#0ea5e9) 40%,transparent 70%);offset-path:inset(0 round 28px);animation:ace-orbit 3s linear infinite}
+@keyframes ace-orbit{from{offset-distance:0%}to{offset-distance:100%}}
+.ace-moving>span{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:0 var(--space-24,24px);border-radius:27px;background:#0f172acc;color:var(--neutral-50,#fafafa);font-size:14px;font-weight:500}
+
+/* Card Hover Effect */
+.ace-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:0;padding:0;list-style:none}
+.ace-cards a{position:relative;display:block;height:100%;padding:var(--space-8,8px);text-decoration:none;isolation:isolate}
+.ace-cards a::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--radius-panel,24px);background:var(--hover-panel,#1e293bcc);opacity:0;transition:opacity .15s ease .2s}
+.ace-cards a:hover::before,.ace-cards a:focus-visible::before{opacity:1;transition-delay:0s}
+.ace-card{height:100%;padding:var(--space-24,24px);border:1px solid var(--border,#ffffff33);border-radius:var(--radius-card,16px);background:var(--card,#000000)}
+.ace-card h3{margin:0 0 var(--space-8,8px);color:var(--neutral-50,#fafafa);font-size:16px;font-weight:700;letter-spacing:.025em}
+.ace-card p{margin:0;color:var(--zinc-400,#a1a1aa);font-size:14px;line-height:22px;letter-spacing:.025em}
+
+/* Infinite Moving Cards */
+.ace-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ace-track{display:flex;width:max-content;animation:ace-scroll 40s linear infinite}
+.ace-track ul{display:flex;gap:var(--space-16,16px);margin:0;padding:0 var(--space-16,16px) 0 0;list-style:none}
+.ace-track li{width:min(320px,75vw)}
+.ace-marquee:hover .ace-track,.ace-marquee:focus-within .ace-track{animation-play-state:paused}
+@keyframes ace-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Text Generate Effect */
+.ace-generate span{display:inline-block;animation:ace-word .5s ease both;animation-delay:calc(var(--i)*.2s)}
+@keyframes ace-word{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+
+/* Floating Dock */
+.ace-dock ul{display:flex;align-items:flex-end;justify-content:center;gap:var(--space-8,8px);width:max-content;max-width:100%;height:72px;margin:0 auto;padding:0 var(--space-16,16px) 12px;list-style:none;border:1px solid var(--border,#ffffff33);border-radius:var(--radius-card,16px);background:var(--card,#000000)}
+.ace-dock a{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--radius-full,9999px);background:#262626;color:var(--neutral-300,#d4d4d4);transition:width .15s ease,height .15s ease}
+.ace-dock svg{width:50%;height:50%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ace-dock em{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:2px 8px;border:1px solid var(--border,#ffffff33);border-radius:6px;background:#262626;color:var(--neutral-50,#fafafa);font-style:normal;font-size:12px;line-height:18px;white-space:nowrap;opacity:0;pointer-events:none}
+.ace-dock a:hover em,.ace-dock a:focus-visible em{opacity:1}
+@media (hover:hover) and (min-width:480px){.ace-dock a:hover,.ace-dock a:focus-visible{width:60px;height:60px}.ace-dock li:has(+li a:hover) a,.ace-dock li:has(a:hover)+li a{width:52px;height:52px}}
+
+@media (prefers-reduced-motion:reduce){
+.ace *,.ace *::before,.ace *::after{animation:none!important;transition:none!important}
+.ace-moving::before{offset-distance:15%}
+.ace-marquee{-webkit-mask-image:none;mask-image:none}
+.ace-track{display:block;width:auto}
+.ace-track ul{flex-wrap:wrap;justify-content:center;padding:0}
+.ace-track ul[aria-hidden]{display:none}
+.ace-toggle{display:none}
+}
