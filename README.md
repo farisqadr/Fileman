@@ -2,7 +2,9 @@
 
 ![Fileman terbang membawa folder. Temukan Duplikasi File Lintas Folder](docs/brand/fileman.jpg)
 
-**Fileman untuk macOS** membandingkan isi file di Mac atau disk eksternal, meski namanya berbeda. Lihat kedua lokasi, pilih file yang ingin dipertahankan, lalu konfirmasi sebelum salinan lain masuk Sampah. Semua pemeriksaan berlangsung di Mac tanpa mengunggah file.
+**Fileman untuk macOS** membandingkan isi file di Mac atau disk eksternal, meski namanya berbeda. Lihat kedua lokasi, pilih file yang ingin dipertahankan, lalu konfirmasi sebelum salinan lain masuk Sampah.
+
+**100% offline.** Setelah terpasang, Fileman bisa digunakan tanpa koneksi internet, tanpa model AI, dan tanpa mengunggah file ke cloud. Semua pemeriksaan berlangsung di Mac Anda.
 
 **Versi 2.4** · macOS 13+ · Bahasa Indonesia · Swift, AppKit & WebKit
 
@@ -37,6 +39,8 @@ Selama pemindaian atau pembersihan, Anda tetap dapat menggulir, mencari, berpind
 Animasi laser hanyalah ilustrasi. Fileman memindahkan file ke Sampah setelah konfirmasi dan tidak menghancurkan isinya.
 
 ## Instalasi
+
+Internet diperlukan untuk mengunduh kode sumber dari GitHub dan memasang alat build yang belum tersedia di Mac Anda.
 
 Siapkan Mac dengan macOS 13 atau lebih baru, Xcode Command Line Tools, Git, dan Python 3. Akses baca ke repositori diperlukan untuk melakukan kloning.
 
