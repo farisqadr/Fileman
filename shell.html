@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Data Ext · Indeks penyimpanan</title>
+<style>
+*{box-sizing:border-box}html{--bg:#f6f7f5;--fg:#182823;--sub:#52655e;--teal:#116149;--rule:#d5deda;--pale:#e4f0e9;background:var(--bg);color:var(--fg);font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0}main{max-width:1320px;margin:auto;padding:0 5vw 55px}header,nav,.row,.foot,.head,.toolbar,.end{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--rule);font-size:13px;color:var(--sub)}
+.brand{font-weight:650;letter-spacing:-.035em;font-size:19px;color:var(--fg);display:flex;gap:11px;align-items:center}.brand svg{width:27px;color:var(--teal)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:8%;padding:38px 0 34px;align-items:center}
+h1,h2,p{margin:0}h1{font-size:clamp(38px,4.7vw,62px);font-weight:590;letter-spacing:-.057em;line-height:1.04;margin:9px 0 14px}
+h2{font-size:25px;letter-spacing:-.035em;font-weight:600}p{color:var(--sub);max-width:75ch}
+.small,small{font-size:13px;color:var(--sub)}.cap{color:var(--teal);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+strong{font-weight:620}.hero aside{background:#153c32;color:#fafdfb;border-radius:20px;padding:25px 28px}.hero aside p,.hero aside small{color:#cae1d8}.hero aside b{font-size:32px;font-weight:590;letter-spacing:-.05em}
+.bar{display:flex;height:10px;gap:3px;border-radius:3px;overflow:hidden;margin:13px 0}.bar i{background:#a6dac8}.bar i+i{background:#649c8c}.bar i+i+i{background:#487362}.bar i:last-child{background:#f4f7f5}
+nav{gap:22px;justify-content:flex-start;border-bottom:1px solid var(--rule);margin-bottom:23px}
+button,select,input{font:inherit;color:inherit;min-width:0;border:1px solid #c6d2cc;background:#fff;border-radius:9px;padding:9px 12px;max-width:100%}button,select{cursor:pointer}button{font-size:14px;font-weight:550;transition:background .14s}button:not(:disabled):hover{background:var(--pale)}button:not(:disabled):active{transform:scale(.985)}button:disabled{opacity:.43;cursor:default}nav button{color:var(--sub);border-radius:0;border:none;border-bottom:3px solid transparent;background:none;padding:9px 0;font-size:15px}nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);font-weight:650}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#0a4434}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #40836c;outline-offset:2px}
+#hint{margin:7px 0 15px;max-width:95ch;font-size:14px}
+.filters{display:grid;grid-template-columns:minmax(175px,1.5fr) repeat(3,minmax(120px,1fr)) auto;gap:10px;align-items:end}
+.filters label{display:grid;gap:5px;color:var(--sub);font-size:12px;font-weight:600;min-width:0}
+.filters select,.filters input{width:100%;color:var(--fg);font-size:14px;font-weight:400;height:41px}label[hidden],.filters [hidden]{display:none}.filters button{height:41px}
+.toolbar,.end{padding:17px 0 12px;font-size:13px;color:var(--sub)}.toolbar .row,.end .row{gap:8px}.toolbar button,.end button{padding:5px 12px}
+.grid{display:grid;gap:20px;align-items:start;padding:14px 16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 111px;border-bottom:1px solid #e3e9e5;background:white;font-size:14px}
+.grid>div{min-width:0;overflow-wrap:anywhere}.grid small{display:block;font-size:12px;margin:3px 0 0}.grid strong{font-weight:600}.grid .number{text-align:right;white-space:nowrap}.grid:first-child{border-radius:12px 12px 0 0}.grid:last-child{border-radius:0 0 12px 12px}.grid:not(.titles):hover{background:#f0f6f2}.grid.titles{background:#e1ebe5;color:#335949;padding:10px 16px;font-size:12px;font-weight:620}
+.grid.files{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 111px}
+.grid .path{display:block;color:var(--sub);font-size:12px;margin-top:4px;line-height:1.35;overflow-wrap:anywhere}.grid .path a{color:inherit}
+.grid .open{color:var(--fg);font-weight:600}.grid .open:hover{color:var(--teal)}.grid .link{background:none;color:var(--teal);font-size:12px;padding:2px 7px;margin-top:6px}
+.meta{font-size:12px;font-weight:550;color:var(--teal);display:block;margin-top:3px}
+details{border-top:1px solid var(--rule);padding:15px 0;color:var(--sub);font-size:14px}summary{cursor:pointer;color:var(--fg);font-weight:600}details p{margin-top:12px;max-width:100ch}
+.foot{margin-top:18px;justify-content:flex-start;font-size:13px}
+.empty{padding:36px 16px;background:#fff;border-radius:12px;color:var(--sub)}.error{padding:22px 0;color:#8d3217}#load{padding:24px;background:#e6eeea;border-radius:12px}#load[hidden]{display:none}
+@media(max-width:930px){.filters{grid-template-columns:1fr 1fr}.filters button{width:fit-content}.hero{gap:25px}.hero aside{padding:20px}nav{gap:15px}main{padding:0 4vw 35px}}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:24px 0}nav{gap:4px 16px}header{gap:6px;padding:14px 0}nav button{font-size:14px}.grid,.grid.files{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:13px}.grid.titles{display:none}.grid>div:nth-child(2){grid-row:2;grid-column:1/-1}.grid>div:nth-child(2)::before{content:attr(data-mobile);display:block;color:var(--sub);font-size:11px;font-weight:600;margin-bottom:3px}.grid .number{grid-column:2;grid-row:1}.filters label:first-child{grid-column:1/-1}.filters input,.filters select{font-size:16px}.toolbar,.end{gap:10px}.hero aside b{font-size:28px}.grid:nth-child(2){border-radius:12px 12px 0 0}.grid small{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.hero{padding:24px 0;gap:5%}h1{font-size:clamp(36px,4vw,52px)}.hero aside{padding:19px 23px}.hero aside b{font-size:29px}nav{margin-bottom:16px}
+#bridge,#notice{padding:11px 15px;background:#e2eee7;color:#214d3c;border-radius:10px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}#bridge button,#notice button{font-size:13px;flex-shrink:0;padding:6px 11px}#launch{background:var(--teal);color:white;border-color:var(--teal)}#launch:hover{background:#144333}#notice{position:sticky;top:6px;z-index:2;box-shadow:0 3px 12px #183b2b16;white-space:pre-line;max-height:35vh;overflow:auto;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}.acts button,.acts select,.grid button.trash, #cmdbar button{padding:5px 9px;border-radius:7px;font-size:12px;line-height:1.4}.acts select{max-width:180px}.acts button{color:var(--teal);background:#f6f9f6;border-color:#ceddd5}.grid button.trash{margin-top:9px}.trash{color:#a43127;border-color:#e9c6c1}.trash:not(:disabled):hover{background:#fae9e6;border-color:#c7867e}.trash:disabled{color:var(--sub);border-color:var(--rule);opacity:.7}
+#cmdbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0 0}#cmdbar button{font-size:13px;padding:7px 11px}#cmdbar #scope{flex:1;min-width:170px}.grid .guard{font-size:11px;white-space:normal;background:#f1f4f2;padding:4px 6px;border-radius:6px;text-align:center;margin-top:10px}.toolbar{padding-top:13px}
+@media(max-width:700px){#bridge,#notice{align-items:flex-start;flex-wrap:wrap}#cmdbar{gap:7px}.acts select{width:100%}.grid .number{max-width:98px}.grid button.trash{white-space:normal}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="26" height="24" rx="6"/><path d="M2 17h26M7 22h6m8 0h2"/></svg>Data Ext</div><span id="date">Indeks lokal</span></header>
+<div id="load" role="status">Membuka indeks lokal…</div>
+<section id="app" hidden>
+<div class="hero"><div><div class="cap" id="cap"></div><h1>Indeks penyimpanan</h1><p id="intro"></p></div><aside id="capacity"></aside></div>
+<aside id="bridge" hidden><span>Gunakan <strong>Kelola Data Ext.app</strong> di folder laporan untuk mengakses Finder, Preview, dan Sampah. Jika browser memblokir tombol, buka aplikasi langsung di Finder.</span><button id="launch">Buka aplikasi Mac</button></aside>
+<div id="notice" hidden role="status"><span id="noticeText"></span><button id="stop" hidden>Hentikan</button><button id="dismiss">Tutup</button></div>
+<nav aria-label="Bagian indeks" id="tabs"></nav>
+<section id="view"><div class="head"><h2 id="title"></h2><a id="csv" class="small" download></a></div>
+<p id="hint"></p>
+<div class="filters">
+<label>Cari nama atau lokasi<input id="q" type="search" placeholder="Ketik nama file atau folder" autocomplete="off"></label>
+<label id="catLabel">Kategori<select id="category"></select></label>
+<label id="areaLabel">Folder utama<select id="area"></select></label>
+<label>Urutkan<select id="order"><option value="big">Terbesar dahulu</option><option value="small">Terkecil dahulu</option><option value="az">Nama A–Z</option></select></label>
+<button id="reset">Atur ulang</button></div>
+<div id="cmdbar"><button class="trash" id="bulk" disabled>Hapus semua di kategori</button><span id="scope" class="small"></span><button id="refresh" hidden>Periksa pemulihan</button></div>
+<div class="toolbar"><span id="sum" aria-live="polite"></span><div class="row" id="pages1"></div></div>
+<div id="results"></div><div class="end"><span id="range"></span><div class="row" id="pages2"></div></div>
+</section>
+<details><summary>Cara membaca hasil</summary></details>
+<div class="foot" id="exports"></div>
+</section></main>
+<script id="records" type="application/json">@@DATA@@</script>

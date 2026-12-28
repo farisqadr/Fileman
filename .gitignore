@@ -1,0 +1,14 @@
+.DS_Store
+._*
+*.app/
+cache/
+.build/
+__pycache__/
+*.log
+*.csv
+*.json
+*.zip
+*.dmg
+.env*
+Buka Indeks.html
+Digest.swift
