@@ -1,12 +1,20 @@
 # Fileman
 
-**Pengelola duplikat untuk macOS.** Pindai folder di Mac atau disk eksternal, bandingkan file, lalu pilih salinan yang ingin dipertahankan. Seluruh proses berlangsung di Mac Anda.
+![Fileman terbang membawa folder. Temukan Duplikasi File Lintas Folder](docs/brand/fileman.jpg)
 
-**Versi 2.4** · macOS 13+ · Swift, AppKit & WebKit · Antarmuka Bahasa Indonesia
+**Fileman untuk macOS** membandingkan isi file di Mac atau disk eksternal, meski namanya berbeda. Lihat kedua lokasi, pilih file yang ingin dipertahankan, lalu konfirmasi sebelum salinan lain masuk Sampah. Semua pemeriksaan berlangsung di Mac tanpa mengunggah file.
 
-[Instalasi](#instalasi) · [Panduan cepat](#panduan-cepat) · [Keamanan file](#keamanan-file) · [Pengembangan](#pengembangan) · [Kontribusi](#kontribusi)
+**Versi 2.4** · macOS 13+ · Bahasa Indonesia · Swift, AppKit & WebKit
 
-![Fileman, superhero pengelola folder, di beranda dengan pintasan file, set media, dan node_modules](docs/beranda.png)
+[**Tonton demo 52 detik**](https://github.com/farisqadr/Fileman/raw/refs/heads/main/docs/brand/fileman-demo.mp4) (MP4, 720p, 4 MB) · [Instalasi](#instalasi) · [Panduan cepat](#panduan-cepat) · [Keamanan file](#keamanan-file) · [Pengembangan](#pengembangan) · [Kontribusi](#kontribusi)
+
+## Satu video di tiga folder
+
+Misalnya, `Liburan.mov`, `Final.mov`, dan `Liburan (1).mov` memiliki isi identik. Jika Anda memilih menyimpan file di Arsip, dua salinan di Desktop dan Unduhan bisa dipindahkan ke Sampah setelah diperiksa.
+
+![Contoh sebelum dan sesudah. Dari tiga file berukuran total 3,6 GB menjadi satu file 1,2 GB di Arsip](docs/brand/perbandingan.jpg)
+
+Dalam contoh ini, total ukuran dua salinan adalah **2,4 GB**. Ruang yang benar-benar kembali bergantung pada penyimpanan dan baru tersedia setelah Sampah dikosongkan. Fileman tidak mengosongkan Sampah secara otomatis.
 
 ## Fitur
 
@@ -16,6 +24,7 @@
 | Pemeriksaan duplikat | Kelompokkan file tidak kosong berdasarkan ukuran, lalu bandingkan isi dengan SHA-256. |
 | Tinjauan berdampingan | Bandingkan jalur salinan dan acuan. Tampilkan file di Finder atau tinjau isinya lewat Preview dan Quick Look. |
 | Set media | Kelompokkan file IMG_ berdasarkan nama dan folder. Pilih efek, hasil edit, atau file asli secara terpisah. |
+| Proyek pengembang | Tinjau ukuran dan lokasi `node_modules` di beberapa folder proyek, lalu pilih kandidat untuk dibersihkan. |
 | Penghapusan selektif | Centang baris lintas halaman, pilih sisi yang akan dihapus, lalu periksa daftar sebelum memindahkan file ke Sampah. |
 | Aksesibilitas | Jeda animasi tanpa menghentikan pekerjaan. Antarmuka juga mengikuti pengaturan Kurangi Gerakan di macOS. |
 
@@ -43,6 +52,8 @@ open "Fileman.app"
 Skrip merakit antarmuka di dalam bundel aplikasi, membuat checksum, mengompilasi Swift, lalu menandatangani dan memeriksa aplikasi secara lokal (*ad hoc*). Build lokal ini tidak dinotarisasi. Node.js hanya diperlukan untuk uji antarmuka.
 
 ## Panduan cepat
+
+![Beranda dengan pilihan folder, verifikasi SHA-256, Set media, dan node_modules](docs/beranda.png)
 
 1. **Pilih folder.** Mulai dari folder kecil. Biarkan verifikasi SHA-256 aktif untuk mencari duplikat. Matikan jika Anda hanya memerlukan daftar file dan ukuran.
 2. **Bandingkan hasil.** Buka tab **Duplikat**, lalu periksa kedua jalur. Gunakan **Finder** untuk melihat lokasinya dan **Preview** untuk memeriksa isi.
@@ -146,6 +157,16 @@ Uji Swift memakai proyek sementara dan folder pengganti Sampah. Uji antarmuka me
 Pemilik akses repositori dapat membuka [issue](https://github.com/farisqadr/Fileman/issues) dengan versi macOS, langkah reproduksi, hasil yang diharapkan, dan hasil aktual. Gunakan data contoh untuk menunjukkan masalah.
 
 Untuk mengusulkan perubahan, buat branch dari `main`, sertakan tes yang relevan, lalu buka pull request dengan ringkasan perubahan dan hasil pengujian. Untuk perubahan pada pembersihan, jelaskan file mana yang akan dipertahankan dan bagaimana aplikasi menangani kegagalan.
+
+## Aset Fileman
+
+| Aset | Berkas |
+| --- | --- |
+| Logo vektor | [Untuk latar gelap](docs/brand/Fileman-Malam.svg) · [Untuk latar terang](docs/brand/Fileman-Siang.svg) · [Avatar](docs/brand/Avatar.svg) |
+| Gambar promosi | [Banner](docs/brand/fileman.jpg) · [Pratinjau sosial](docs/brand/Social-Preview.jpg) · [Sebelum dan sesudah](docs/brand/perbandingan.jpg) |
+| Video | [Demo produk dalam bahasa Indonesia](docs/brand/fileman-demo.mp4) · 52 detik, efek suara tanpa narasi |
+
+Tangkapan layar dan video menggunakan contoh ilustratif. Lihat [lisensi](#lisensi) untuk penggunaan ulang aset.
 
 ## Lisensi
 

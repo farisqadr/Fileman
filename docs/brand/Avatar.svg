@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img"><title>Avatar kampanye Fileman</title><defs>
+<linearGradient id="rim" x2=".1" y2="1"><stop stop-color="#b6aeff"/><stop offset=".42" stop-color="#4f427d"/><stop offset="1" stop-color="#211836"/></linearGradient>
+<radialGradient id="night" cx=".7" cy="1.14" r="1.2"><stop stop-color="#7553f1"/><stop offset=".5" stop-color="#281c5c"/><stop offset=".94" stop-color="#111024"/></radialGradient>
+<linearGradient id="f" x1=".3" x2=".71" y2=".93"><stop stop-color="#f1eaff"/><stop offset=".28" stop-color="#baa0ff"/><stop offset=".65" stop-color="#945bff"/><stop offset="1" stop-color="#4834d9"/></linearGradient>
+<linearGradient id="bolt" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".66" stop-color="#edfbff"/><stop offset="1" stop-color="#72eedf"/></linearGradient>
+<path id="back" d="M182 361Q182 276 267 276H404Q429 276 454 300L518 359H757Q842 359 842 444V708Q842 787 761 787H263Q182 787 182 708Z"/>
+<path id="fore" d="M180 470Q180 417 239 417H785Q844 417 844 470V701Q844 778 763 778H261Q180 778 180 701Z"/>
+<path id="flash" d="M540 457Q562 443 557 467L513 562H611Q633 562 617 582L481 733Q459 745 467 720L510 622H413Q391 622 407 602Z"/></defs>
+<rect x="24" y="24" width="976" height="976" rx="231" fill="url(#rim)"/>
+<rect x="32" y="36" width="960" height="954" rx="222" fill="url(#night)"/>
+<g transform="translate(0,-24)"><use href="#back" y="32" fill="#150937" opacity=".55"/><use href="#back" fill="#6f50df" stroke="#c1aaff" stroke-width="9"/>
+<rect x="229" y="365" width="558" height="235" rx="48" fill="#a6adef" transform="rotate(-5 508 482)"/>
+<rect x="226" y="391" width="572" height="173" rx="38" fill="#fbfdff"/>
+<use href="#fore" y="13" fill="#3921a1"/><use href="#fore" fill="url(#f)" stroke="#eee4ff" stroke-opacity=".65" stroke-width="6"/>
+<use href="#flash" y="11" fill="#4c2dbe" opacity=".65"/><use href="#flash" fill="url(#bolt)"/></g></svg>
