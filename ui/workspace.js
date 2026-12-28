@@ -1,5 +1,7 @@
 // The welcome screen preserves the current in-memory index and selections.
 function showHome(home){
+ $('projects').hidden=true;
+ document.body.classList.remove('moduleMode');
  document.body.classList.toggle('atHome',home);
  $('welcome').hidden=!home;
  $('resume').hidden=!activeScan&&!baseline.files.length;
@@ -27,11 +29,12 @@ function initWorkspace(){
    control.querySelector('use').setAttribute('href',paused?'#play':'#pause');
   }
  };
+ initShortcuts();
  $('help').onclick=()=>$('guide').showModal();
  $('home').onclick=()=>{if(!running)showHome(true)};
  $('resume').onclick=()=>showHome(false);
  $('startVerify').onchange=()=>$('verify').checked=$('startVerify').checked;
- $('startScan').onclick=()=>{$('verify').checked=$('startVerify').checked;$('pick').click()};
+ $('startScan').onclick=()=>quickScan(null);
  $('activity').oncancel=e=>e.preventDefault();
  $('stop').onclick=()=>{
   if(!native||$('stop').disabled)return;
@@ -82,4 +85,99 @@ function showActivity({kind,msg,phase,percent}){
   $('track').style.setProperty('--done',percent+'%');
  }else $('track').removeAttribute('aria-valuenow');
  $('phaseCount').textContent=measured?percent+'%':step==='read'?'Membaca isi folder…':step==='index'?'Hampir selesai…':'Sedang diproses…';
+}
+
+const icon=name=>'<svg aria-hidden="true" class="ico"><use href="#'+name+'"/></svg>';
+let nextTab=null,moduleRows=[],moduleIssues=0;
+const modulePicks=new Set();
+function quickScan(panel){
+ if(running)return;
+ nextTab=panel;
+ const verify=$('startVerify').checked;
+ $("verify").checked=verify;
+ if(native)send({op:'pick',verify});
+ else outside({a:'pick',verify,panel});
+}
+function requestProjects(){
+ if(running)return;
+ if(native)send({op:'modulesPick'});
+ else outside({a:'pick',modules:true});
+}
+function initShortcuts(){
+ $('goFiles').onclick=()=>quickScan(2);
+ $('goMedia').onclick=()=>quickScan(5);
+ $('mascot').onclick=()=>$('startScan').click();
+ $('goModules').onclick=()=>moduleRows.length?openModules():requestProjects();
+ $('changeProjects').onclick=requestProjects;
+ $('moduleBack').onclick=()=>showHome(!activeScan&&!baseline.files.length);
+ const button=document.createElement('button');
+ button.id='moduleTab';button.hidden=true;button.onclick=openModules;
+ $('tabs').append(button);
+ $('moduleAll').onchange=()=>{
+  modulePicks.clear();
+  if($('moduleAll').checked)for(const row of moduleRows)if(!row.reason)modulePicks.add(row.id);
+  renderModules();
+ };
+ $('moduleList').onchange=e=>{
+  const id=e.target.dataset.module;
+  if(!id)return;
+  if(e.target.checked)modulePicks.add(id);else modulePicks.delete(id);
+  syncModules();
+ };
+ $('moduleList').onclick=e=>{
+  const b=e.target.closest('[data-reveal]');
+  if(b)send({op:'modulesFinder',id:b.dataset.reveal});
+ };
+ $('cleanModules').onclick=()=>{
+  if(native&&!running&&modulePicks.size)send({op:'modulesTrash',ids:[...modulePicks]});
+ };
+}
+function setModules(rows,issues){
+ moduleRows=rows.slice().sort((x,y)=>y.size-x.size);
+ moduleIssues=issues;modulePicks.clear();
+ for(const row of moduleRows)if(!row.reason)modulePicks.add(row.id);
+ updateModuleTab();
+}
+function updateModuleTab(){
+ $('goModules').title=moduleRows.length?'Lihat hasil terakhir':'Pilih folder proyek';
+ $('moduleTab').hidden=!moduleRows.length;
+ $('moduleTab').innerHTML=icon('cube')+'node_modules · '+fmt(moduleRows.length);
+}
+function installModules(rows,issues){
+ displayStatus({kind:'idle',msg:''});
+ setModules(rows,issues);openModules();
+}
+function openModules(){
+ showHome(false);
+ document.body.classList.add('moduleMode');
+ $('projects').hidden=false;
+ renderModules();window.scrollTo(0,0);
+}
+function finishModules(ids,message){
+ displayStatus({kind:'idle',msg:message});
+ const gone=new Set(ids);
+ moduleRows=moduleRows.filter(row=>!gone.has(row.id));
+ modulePicks.clear();updateModuleTab();renderModules();
+ window.scrollTo(0,0);
+}
+function syncModules(){
+ const count=moduleRows.filter(r=>!r.reason).length;
+ const total=moduleRows.reduce((n,r)=>n+(modulePicks.has(r.id)?r.size:0),0);
+ $('moduleAll').checked=count>0&&modulePicks.size===count;
+ $('moduleAll').indeterminate=modulePicks.size>0&&modulePicks.size<count;
+ $('moduleAll').disabled=count===0;
+ $('cleanModules').disabled=!modulePicks.size;
+ $('cleanModules').querySelector('span').textContent=modulePicks.size?'Bersihkan '+fmt(modulePicks.size)+' folder · '+size(total):'Bersihkan';
+ $('moduleStats').textContent=fmt(count)+' kandidat · '+fmt(moduleRows.length-count)+' dilindungi'+(moduleIssues?' · '+fmt(moduleIssues)+' kendala baca':'');
+}
+function renderModules(){
+ $('moduleBar').hidden=!moduleRows.length;
+ $('moduleList').innerHTML=moduleRows.map(row=>{
+  const id=esc(row.id);
+  const project=row.path.split('/').at(-2);
+  return '<div class="project"><label><input type="checkbox" data-module="'+id+'" '+(row.reason?'disabled':modulePicks.has(row.id)?'checked':'')+'>'+icon('cube')+
+   '<span><strong>'+esc(project)+'</strong><small>'+esc(row.path)+'</small></span></label><span class="modSize">'+size(row.size)+'<small>'+esc(row.reason||row.lock)+'</small></span>'+
+   '<button aria-label="Finder" title="Tampilkan di Finder" data-reveal="'+id+'">'+icon('folderIcon')+'</button></div>';
+ }).join('')||'<div class="empty">'+icon('cube')+'<h3>Tidak ada node_modules</h3><p>Coba folder proyek lain.</p></div>';
+ syncModules();
 }

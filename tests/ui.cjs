@@ -15,6 +15,24 @@ const assert=require('node:assert/strict');
   assert(!await page.locator('#view').isVisible());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
+ assert.equal((await page.locator('#welcomeTitle').textContent()).trim(),'Temukan Duplikasi File Lintas Folder');
+ assert(await page.locator('#mascot img').evaluate(el=>el.complete&&el.naturalWidth>0));
+ await page.click('#goModules');
+ assert.equal(await page.evaluate(()=>actions.at(-1).op),'modulesPick');
+ await page.evaluate(()=>installModules([
+   {id:'1',path:'/test/a/node_modules',size:1024,lock:'yarn.lock',reason:''},
+   {id:'2',path:'/test/b/node_modules',size:2048,lock:'package-lock.json',reason:''},
+   {id:'3',path:'/test/c/node_modules',size:128,lock:'',reason:'Tanpa lockfile'}],0));
+ assert.equal(await page.locator('[data-module]:checked').count(),2);
+ assert(await page.locator('[data-module="3"]').isDisabled());
+ await page.click('#moduleAll');
+ assert(await page.locator('#cleanModules').isDisabled());
+ await page.click('#moduleAll');
+ await page.click('#cleanModules');
+ assert.deepEqual(await page.evaluate(()=>actions.at(-1)),{op:'modulesTrash',ids:['2','1'],token:'base'});
+ await page.evaluate(()=>finishModules(['1','2'],'Selesai'));
+ assert.equal(await page.locator('[data-module]').count(),1);
+ await page.click('#moduleBack');
  await page.click('#help');
  assert(await page.locator('#guide').isVisible());
  await page.keyboard.press('Escape');

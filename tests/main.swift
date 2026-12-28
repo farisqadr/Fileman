@@ -44,3 +44,54 @@ try mustSkip(reference("a.txt",keep:"c.txt"))
 try Data("new".utf8).write(to: folder.appendingPathComponent("b.txt"),options:.atomic)
 try mustSkip(a)
 print("Perlindungan acuan berhasil.")
+
+// Use a private temporary directory in place of macOS Trash.
+func makeProject(_ name:String,lock:String?="package-lock.json") throws -> URL {
+    let project=folder.appendingPathComponent(name)
+    let modules=project.appendingPathComponent("node_modules")
+    let dependency=modules.appendingPathComponent("library/node_modules/inner")
+    try fm.createDirectory(at:dependency,withIntermediateDirectories:true)
+    try Data("test".utf8).write(to:dependency.appendingPathComponent("index.js"))
+    try Data("{}".utf8).write(to:project.appendingPathComponent("package.json"))
+    if let file=lock { try Data("{}".utf8).write(to:project.appendingPathComponent(file)) }
+    return modules
+}
+let npm=try makeProject("work/api")
+let pnpm=try makeProject("web",lock:"pnpm-lock.yaml")
+let noLock=try makeProject("archive",lock:nil)
+let changed=try makeProject("changed")
+let repo=try makeProject("source")
+try fm.createDirectory(at:repo.appendingPathComponent("library/.git"),withIntermediateDirectories:true)
+try fm.createSymbolicLink(at:npm.appendingPathComponent("link"),withDestinationURL:folder)
+try fm.createSymbolicLink(at:folder.appendingPathComponent("node_modules"),withDestinationURL:npm)
+let normal=try engine.scan(false,home:folder,notify:{_,_,_ in})
+precondition(normal.modules.count==5 && !normal.list.contains{$0.path.contains("node_modules/")})
+let projects=try engine.scan(false,home:folder,modulesOnly:true,notify:{_,_,_ in})
+precondition(projects.list.isEmpty && projects.modules.count==5)
+precondition(projects.modules.filter{$0.reason.isEmpty}.count==3)
+let snapshots=engine.moduleSnapshots
+func candidate(_ url:URL) -> ModuleSnapshot {
+    snapshots.values.first{$0.row.path == url.path}!
+}
+func refuseMove(_ url:URL) {
+    do {
+        try engine.moveModules(candidate(url)){_ in fatalError("Unexpected move")}
+        fatalError("Unexpected success")
+    } catch {}
+}
+refuseMove(noLock)
+refuseMove(repo)
+try Data("edit".utf8).write(to:changed.appendingPathComponent("library/node_modules/inner/index.js"),options:.atomic)
+refuseMove(changed)
+for (i,url) in [npm,pnpm].enumerated() {
+    let item=candidate(url)
+    precondition(item.row.size==4 && item.row.count==1)
+    try engine.moveModules(item) { source in
+        precondition(source.path==url.path)
+        try fm.moveItem(at:source,to:folder.appendingPathComponent("mockTrash-\(i)"))
+    }
+    precondition(!fm.fileExists(atPath:url.path))
+    precondition(fm.fileExists(atPath:url.deletingLastPathComponent().appendingPathComponent("package.json").path))
+    refuseMove(url)
+}
+print("Verifikasi node_modules lintas proyek berhasil.")

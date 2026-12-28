@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <title>Fileman · Indeks penyimpanan</title>
 <style>
 *{box-sizing:border-box}html{--bg:#f6f7f5;--fg:#182823;--sub:#52655e;--teal:#116149;--rule:#d5deda;--pale:#e4f0e9;background:var(--bg);color:var(--fg);font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -50,7 +50,7 @@ details{border-top:1px solid var(--rule);padding:15px 0;color:var(--sub);font-si
 <div class="hero"><div><div class="cap" id="cap"></div><h1>Indeks penyimpanan</h1><p id="intro"></p></div><aside id="capacity"></aside></div>
 <nav aria-label="Bagian indeks" id="tabs"></nav>
 <section id="view"><div class="head"><h2 id="title"></h2><a id="csv" class="small" download></a></div>
-<p id="hint"></p>
+<details class="tips"><summary>Petunjuk</summary><p id="hint"></p></details>
 <div class="filters">
 <label>Cari nama atau lokasi<input id="q" type="search" placeholder="Ketik nama file atau folder" autocomplete="off"></label>
 <label id="catLabel">Kategori<select id="category"></select></label>

@@ -1,9 +1,10 @@
 from pathlib import Path
-import hashlib,plistlib
+import hashlib,plistlib,base64
 h=Path('shell.html').read_text()
 styles=['components.css','ui/tokens.css','ui/aceternity.css','ui/workspace.css']
 h=h.replace('</style>', '\n'.join(Path(f).read_text() for f in styles)+'</style>')
 h=h.replace('@@WORKSPACE@@',Path('ui/workspace.html').read_text())
+h=h.replace('@@HERO@@','data:image/png;base64,'+base64.b64encode(Path('ui/fileman.png').read_bytes()).decode('ascii'))
 h=h.replace('<div class="hero">','''<section id="folderbar" aria-label="Lokasi analisis">
 <div class="folderHere"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>
 <div><span class="cap" id="sourceLabel">Beranda</span><strong id="folderName">Belum ada folder</strong></div></div>
@@ -38,6 +39,6 @@ Path('Digest.swift').write_text('let pinnedHash = "'+digest+'"\n')
 app=Path('Fileman.app/Contents')
 (app/'MacOS').mkdir(parents=True,exist_ok=True)
 info=plistlib.loads(Path('Info.plist').read_bytes())
-info.update(CFBundleVersion='4',CFBundleShortVersionString='2.2',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
+info.update(CFBundleVersion='5',CFBundleShortVersionString='2.3',NSRemovableVolumesUsageDescription='Menganalisis folder yang Anda pilih dan memindahkan hanya file yang disetujui ke Sampah.')
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
 print(digest)

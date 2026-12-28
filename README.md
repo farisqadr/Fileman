@@ -2,11 +2,11 @@
 
 **Pengelola duplikat untuk macOS.** Pindai folder di Mac atau disk eksternal, bandingkan file, lalu pilih salinan yang ingin dipertahankan. Seluruh proses berlangsung di Mac Anda.
 
-**Versi 2.2** · macOS 13+ · Swift, AppKit & WebKit · Antarmuka Bahasa Indonesia
+**Versi 2.3** · macOS 13+ · Swift, AppKit & WebKit · Antarmuka Bahasa Indonesia
 
 [Instalasi](#instalasi) · [Panduan cepat](#panduan-cepat) · [Keamanan file](#keamanan-file) · [Pengembangan](#pengembangan) · [Kontribusi](#kontribusi)
 
-![Beranda Fileman dengan tombol Pilih folder, verifikasi SHA-256, dan panduan tiga langkah](docs/beranda.png)
+![Fileman, superhero pengelola folder, di beranda dengan pintasan file, set media, dan node_modules](docs/beranda.png)
 
 ## Fitur
 
@@ -62,6 +62,19 @@ Skrip merakit antarmuka di dalam bundel aplikasi, membuat checksum, mengompilasi
 
 Pengelompokan berdasarkan nama membantu peninjauan. Nama yang mirip tidak membuktikan bahwa dua file identik.
 
+## Membersihkan node_modules lintas folder
+
+1. Klik **node_modules** di beranda. Pilih folder induk yang berisi proyek, atau tahan ⌘ untuk memilih beberapa folder. Pemindaian biasa juga memisahkan folder dependensi dari daftar file dan duplikat.
+2. Periksa daftar proyek dan batalkan centang pada folder yang masih diperlukan. Ikon folder membuka lokasinya di Finder. Ukuran menunjukkan jumlah byte isi file, bukan jaminan ruang yang akan kembali.
+3. Hentikan proses proyek yang sedang berjalan. Klik **Bersihkan** sekali untuk seluruh pilihan, tinjau jalur, lalu konfirmasi pemindahan ke Sampah.
+
+![Contoh tiga kandidat node_modules dan satu folder terlindungi](docs/node_modules.png)
+
+Pemindai hanya memilih direktori bernama persis `node_modules`. Setiap pohon dependensi dihitung dari folder terluarnya. Tautan simbolis di dalamnya tidak diikuti. Direktori dengan `package.json` yang dapat dibaca dan lockfile npm, Yarn, pnpm atau Bun yang tidak kosong menjadi kandidat. Folder yang tidak memenuhi syarat, berisi repositori, atau tidak terbaca dilindungi. Fileman memeriksa kembali metadata isi, manifest, dan lockfile sebelum memindahkan folder.
+
+> [!WARNING]
+> Kandidat bisa saja masih dipakai. Fileman tidak mendeteksi proses yang aktif dan tidak menjamin semua dependensi dapat diunduh kembali. Perubahan lokal di dalam folder ikut dipindahkan. Pulihkan dari Sampah atau instal ulang dengan pengelola paket proyek sebelum menjalankannya lagi.
+
 ## Keamanan file
 
 > [!IMPORTANT]
@@ -79,6 +92,7 @@ Pengelompokan berdasarkan nama membantu peninjauan. Nama yang mirip tidak membuk
 | --- | --- |
 | [main.swift](main.swift) dan [FolderUI.swift](FolderUI.swift) | Jendela macOS, pemilih folder, komunikasi WebKit, konfirmasi dan status pekerjaan |
 | [Scanner.swift](Scanner.swift) | Penelusuran direktori dan verifikasi SHA-256 |
+| [Modules.swift](Modules.swift) dan [ModuleUI.swift](ModuleUI.swift) | Inventaris dependensi, pemilihan beberapa lokasi, konfirmasi dan pemeriksaan ulang |
 | [Engine.swift](Engine.swift) | Pemeriksaan jalur, validasi rencana dan pemindahan ke Sampah |
 | [app.js](app.js), [shell.html](shell.html), [components.css](components.css) | Tabel, filter, pilihan dan set media |
 | [ui/](ui/) | Beranda, panduan, indikator progres dan tema Aceternity Style berbasis CSS |
@@ -91,7 +105,7 @@ Jalankan kembali `bash build.sh` setelah mengubah kode atau tampilan. Jangan men
 Setelah build, jalankan uji Swift untuk memeriksa file contoh berukuran sama, pasangan yang berubah, serta rencana yang ikut menghapus acuan pengganti.
 
 ```sh
-swiftc -module-cache-path "$PWD/cache" tests/main.swift Engine.swift Scanner.swift -o cache/test-scan
+swiftc -module-cache-path "$PWD/cache" tests/main.swift Engine.swift Scanner.swift Modules.swift -o cache/test-scan
 cache/test-scan
 ```
 
@@ -102,7 +116,7 @@ npm install --prefix cache/ui --no-save playwright-core@1.57.0
 NODE_PATH="$PWD/cache/ui/node_modules" node tests/ui.cjs
 ```
 
-Uji antarmuka memakai data sintetis dan menyimulasikan komunikasi dengan macOS. Permintaan penghapusan tidak diteruskan ke Finder.
+Uji Swift memakai proyek sementara dan folder pengganti Sampah. Uji antarmuka memakai data sintetis dan menyimulasikan komunikasi dengan macOS. Permintaan penghapusan tidak diteruskan ke Finder.
 
 ## Pemecahan masalah
 

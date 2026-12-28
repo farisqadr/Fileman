@@ -122,7 +122,7 @@ function readyIndex(){
 function actionButtons(t,r,side=0){
  const folder=t===3||(t===1&&r[3]);
  const base=' data-t="'+t+'" data-id="'+r._i+'" data-side="'+side+'"';
- const btn=(cmd,text,tooltip)=>'<button type="button" '+base+' data-act="'+cmd+'" title="'+esc(tooltip)+'">'+text+'</button>';
+ const btn=(cmd,text,tooltip)=>'<button type="button" '+base+' data-act="'+cmd+'" aria-label="'+text+'" title="'+esc(tooltip)+'">'+icon(cmd==='finder'?'folderIcon':'eye')+'</button>';
  let list='';
  if(t===5){
   const remaining=r._parts.map((f,i)=>[f,i]).filter(([f])=>side||!deleted.has(f._i));
@@ -163,7 +163,7 @@ function syncToolbar(){
  $('bulk').disabled=!$('category').value||!count||running||checkedRows.size>0;
  $('bulk').textContent=(reverseTarget()?'Hapus semua acuan di kategori':'Hapus semua di kategori')+($('category').value&&count?' ('+fmt(total)+')':'');
  $('scope').hidden=tab===3;
- $('scope').textContent=checkedRows.size?selectionText():!$('category').value?'Centang baris untuk menghapus pilihan atau pilih kategori untuk menghapus semua hasil filter.':
+ $('scope').textContent=checkedRows.size?selectionText():!$('category').value?'Centang baris atau pilih kategori.':
  (count?'Berlaku untuk semua halaman yang cocok dengan filter. ':'Tidak ada yang bisa dihapus. ')+(shown.length-count?fmt(shown.length-count)+' baris dilindungi. ':'')+(tab===2?'Kategori ini dapat mencakup file unik.':tab===1?'Hanya isi terindeks yang memenuhi syarat. Folder tetap ada.':'');
  $('refresh').hidden=!native||!deleted.size;
  $('refresh').disabled=running;
@@ -222,7 +222,11 @@ function handleRequest(req){
  if(!native||!req||typeof req!=='object')return;
  const {a,t,i}=req;
  if(a==='open')return;
- if(a==='pick'){send({op:'pick',verify:req.verify===true});return}
+ if(a==='pick'){
+  if(req.modules===true){send({op:'modulesPick'});return}
+  nextTab=[2,5].includes(req.panel)?req.panel:null;
+  send({op:'pick',verify:req.verify===true});return
+ }
  if(a==='media'){
    if(running||activeScan)return;
    choose(5);if(!unpackMedia(req.bits))return;
@@ -287,8 +291,8 @@ function displayStatus(event){
  }
  if(['idle','switched','finish','restore'].includes(kind))$('activity').close();
  if(kind==='idle'||kind==='switched'){
-   scanState(false);syncToolbar();
-   if(kind==='switched')showHome(!activeScan&&!files.length);
+   nextTab=null;scanState(false);syncToolbar();
+   if(kind==='switched'&&$('projects').hidden)showHome(!activeScan&&!files.length);
    if(msg)tell(msg);return
  }
  if(kind==='finish'||kind==='restore'){scanState(false);picked.clear()}
@@ -361,7 +365,7 @@ function init(){
  $('intro').innerHTML='Klik <strong>Pilih folder…</strong> untuk mencari duplikat, meninjau media, dan mengelola file.';
  $('capacity').textContent='Aktifkan verifikasi SHA-256 untuk membandingkan isi file berukuran sama.';
  $('csv').hidden=$('exports').hidden=$('originNotes').hidden=true;
- [0,5,1,2,3,4].forEach(i=>{const panel=panels[i];const b=document.createElement('button');b.dataset.panel=i;b.textContent=panel[0];b.onclick=()=>choose(i);$('tabs').append(b)});
+ [0,5,1,2,3,4].forEach(i=>{const panel=panels[i];const b=document.createElement('button');b.dataset.panel=i;b.innerHTML=icon(['docs','reviewIcon','disk','folderIcon','shield','imageIcon'][i])+panel[0];b.onclick=()=>choose(i);$('tabs').append(b)});
  csvs.forEach(name=>{const a=document.createElement('a');a.href=encodeURIComponent(name);a.download=name;a.textContent=name.slice(5,-4);$('exports').append(a)});
  options($('area'),'Semua folder',data.folders.map(r=>r[0]).filter(p=>!p.includes('/')).sort());
  $('q').oninput=()=>{clearTimeout(delayFilter);checkedRows.clear();picked.clear();$('trashChecked').disabled=true;$('results').inert=true;$('bulk').disabled=true;delayFilter=setTimeout(filter,160)};
@@ -477,7 +481,7 @@ function installFolder(raw,previous){
    const checked=a.checked?'Verifikasi SHA-256 selesai':a.interrupted?'Verifikasi SHA-256 dihentikan':'Pemindaian cepat tanpa verifikasi isi';
    $('intro').innerHTML='<strong>'+size(s.data)+'</strong> isi file · '+fmt(data.sets.length)+' set media. '+(a.checked||a.interrupted?fmt(s.extra)+' salinan identik ('+size(s.exbytes)+').':'Klik Pindai ulang dengan SHA-256 untuk mencari duplikat.');
    $('capacity').innerHTML='<small>Ruang tersisa di volume</small><div><b>'+(s.disk?size(s.free):'Tidak tersedia')+'</b></div><div class="bar"><i style="flex:'+Math.max(0,s.disk-s.free)+'"></i><i style="flex:'+s.free+'"></i></div><small>'+size(s.allocated)+' alokasi file di folder ini</small>';
-   $('liveNotes').textContent=checked+' · '+fmt(a.compared)+' dari '+fmt(a.targets)+' file berukuran sama dibandingkan · '+fmt(a.issues)+' kendala baca · '+fmt(a.skipped)+' entri dilewati. Hasil berlaku untuk folder ini beserta seluruh subfolder.';
+   $('liveNotes').textContent=checked+' · '+fmt(a.compared)+' / '+fmt(a.targets)+' file · '+fmt(a.issues)+' kendala · '+fmt(a.skipped)+' dilewati';
  }else{
    $('intro').innerHTML=homeHeader[0];$('capacity').innerHTML=homeHeader[1];
  }
@@ -487,13 +491,18 @@ function installFolder(raw,previous){
  panels[5][2]=a?'Nama dalam satu folder dipasangkan berdasarkan nomor IMG_. Beberapa file bisa unik. Periksa acuan sebelum menghapus.':'Pilih jenis atau centang file satu per satu. Aplikasi menyimpan acuan dan memeriksa kembali isi salinan sebelum menghapus.';
  panels[5][1]=a?'Set media dalam folder':'Set media identik';
  panels[5][4]=['File dalam set',a?'Status dan lokasi':'Acuan simpan','Terpilih'];
- choose(data.sets.length?5:a&&s.extra?0:2);
+ setModules(a?.modules||[],0);
+ if(a)delete a.modules;
+ const preferred=nextTab;nextTab=null;
+ choose(preferred??(data.sets.length?5:a&&s.extra?0:2));
+ if(!files.length&&moduleRows.length)openModules();
  window.scrollTo(0,0);
  return token
 }
 const originalFolderText=panels[3][2],originalDupeText=panels[0][2];
 function scanControls(){
  $('pick').onclick=()=>{
+    nextTab=null;
     const verify=$('verify').checked;
     if(native)send({op:'pick',verify});else outside({a:'pick',verify});
  };

@@ -53,7 +53,7 @@ extension Controller {
             running=false;scanning=nil
             switch res {
             case .success(let ok) where (ok as? String)==token:
-                engine=next;archiveIDs.removeAll()
+                engine=next;archiveIDs.removeAll();moduleEngines=next.dynamic ? [next] : []
                 scopeToken=token
                 gone=next.dynamic ? [] : originalGone
                 window.title=next.dynamic ? next.root.lastPathComponent+" — Fileman" : "Fileman"

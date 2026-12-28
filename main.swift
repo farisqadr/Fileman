@@ -74,6 +74,8 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
     var engine:Engine!
     var baseEngine:Engine!
     var scanning:Engine?
+    var moduleEngines=[Engine]()
+    var moduleWork=[Engine]()
     var scopeToken="base"
     var originalGone=Set(UserDefaults.standard.array(forKey:storeKey) as? [Int] ?? [])
     var archiveIDs=[Int:Int]()
@@ -128,10 +130,10 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
     func windowShouldClose(_ sender:NSWindow)->Bool{
-        if running{(scanning ?? engine).cancel();status("progress","Menghentikan proses. Tutup jendela setelah proses berhenti.");return false};return true
+        if running{cancelActive();status("progress","Menghentikan proses. Tutup jendela setelah proses berhenti.");return false};return true
     }
     func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply{
-        if running{(scanning ?? engine).cancel();status("progress","Menghentikan proses. Tutup aplikasi setelah proses berhenti.");return .terminateCancel}
+        if running{cancelActive();status("progress","Menghentikan proses. Tutup aplikasi setelah proses berhenti.");return .terminateCancel}
         return .terminateNow
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool {window?.makeKeyAndOrderFront(nil);return true}
@@ -140,7 +142,7 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
         else{decisionHandler(.cancel)}
     }
     func webViewWebContentProcessDidTerminate(_ webView:WKWebView) {
-        (scanning ?? engine).cancel();alert("Tampilan terhenti","Buka kembali aplikasi. File yang sudah dipindahkan tetap berada di Sampah.")
+        cancelActive();alert("Tampilan terhenti","Buka kembali aplikasi. File yang sudah dipindahkan tetap berada di Sampah.")
     }
     func js(_ code:String,_ args:[String:Any]){
         web.callAsyncJavaScript(code,arguments:args,in:nil,in:.page){r in
@@ -176,9 +178,12 @@ final class Controller:NSObject,NSApplicationDelegate,NSWindowDelegate,WKNavigat
             return
         }
         guard ready else{return}
-        if op=="stop" {(scanning ?? engine).cancel();return}
+        if op=="stop" {cancelActive();return}
         guard (body["token"] as? String)==scopeToken else{status("info","Folder aktif telah berubah. Pilih ulang item.");return}
         if running{return}
+        if op=="modulesPick"{chooseProjects();return}
+        if op=="modulesTrash",let ids=body["ids"] as? [String]{cleanModules(ids);return}
+        if op=="modulesFinder",let id=body["id"] as? String{revealModule(id);return}
         if op=="pick"{chooseRoot(body["verify"] as? Bool ?? true);return}
         if op=="rescan"{scanURL(engine.root,body["verify"] as? Bool ?? true);return}
         if op=="home"{swapScope(baseEngine,token:"base",json:"");return}

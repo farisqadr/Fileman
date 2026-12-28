@@ -46,6 +46,7 @@ func digest(_ data:Data)->String { SHA256.hash(data:data).map{String(format:"%02
 final class Engine {
     let root:URL
     let volumeID:String
+    var moduleSnapshots = [String:ModuleSnapshot]()
     var dynamic=false
     var homePrefix:String?
     var marks=[String:Mark]()

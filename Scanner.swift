@@ -16,6 +16,7 @@ struct ScanFile: Encodable {
     }
 }
 struct Scan:Encodable {
+    var modules=[ModuleRow]()
     var list=[ScanFile]()
     var skipped=0
     var issues=0
@@ -68,8 +69,9 @@ extension Engine{
         guard fstat(fd,&statNow)==0,Mark(statNow)==old,n==old.n else{throw Issue("File berubah.")}
         return h.finalize().map{String(format:"%02x",$0)}.joined()
     }
-    func scan(_ verify:Bool,home:URL,notify:@escaping(String,String,Int?)->Void)throws ->Scan{
+    func scan(_ verify:Bool,home:URL,modulesOnly:Bool=false,notify:@escaping(String,String,Int?)->Void)throws ->Scan{
         try checkVolume()
+        moduleSnapshots.removeAll()
         var out=Scan()
         out.named=root.lastPathComponent;out.path=root.path
         let home=home.standardizedFileURL.resolvingSymlinksInPath()
@@ -117,9 +119,20 @@ extension Engine{
                 guard fstatat(dirFD,name,&s,AT_SYMLINK_NOFOLLOW)==0 else{out.issues+=1;continue}
                 guard s.st_dev==dev else{out.skipped+=1;continue}
                 if (s.st_mode&S_IFMT)==S_IFDIR{
-                    if skipFolder(name){out.skipped+=1;continue}
+                    if skipFolder(name) || (modulesOnly && [".git",".hg",".svn"].contains(name.lowercased())) {out.skipped+=1;continue}
+                    if name=="node_modules" {
+                        let candidate=try inspectModules(path){
+                            if Date().timeIntervalSince(last)>0.45{
+                                last=Date();notify("node_modules · "+folder,"read",nil)
+                            }
+                        }
+                        moduleSnapshots[candidate.row.id]=candidate
+                        out.modules.append(candidate.row)
+                        continue
+                    }
                     queue.append(path)
                 }else if (s.st_mode&S_IFMT)==S_IFREG{
+                    if modulesOnly {continue}
                     let mark=Mark(s)
                     if index[path] != nil{out.issues+=1;continue}
                     index[path]=mark
@@ -127,7 +140,7 @@ extension Engine{
                     if mark.n>0{frequency[mark.n,default:0]+=1}
                 }else{out.skipped+=1}
                 if Date().timeIntervalSince(last)>0.45{
-                    last=Date();notify("Membaca \(out.list.count) file · \(out.dirs) folder","read",nil)
+                    last=Date();notify(modulesOnly ? "\(out.modules.count) node_modules · \(out.dirs) folder" : "Membaca \(out.list.count) file · \(out.dirs) folder","read",nil)
                 }
             }
         }

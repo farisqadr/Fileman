@@ -7,9 +7,14 @@
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="mark" viewBox="0 0 24 24"><path d="M3 19V6q0-2 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/><path d="m13 9-4 5h5l-3 4"/></symbol>
+ <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5m-5 2.5-9-5"/></symbol>
+ <symbol id="docs" viewBox="0 0 24 24"><path d="M8 16V3h8l4 4v9H8ZM4 7v13h12m-1-17v5h5"/></symbol>
+ <symbol id="imageIcon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 18 4-4 3 3 5-6 5 5"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 <header class="top">
- <button id="home" title="Kembali ke beranda"><svg class="ico"><use href="#disk"/></svg>Fileman</button>
+ <button id="home" title="Kembali ke beranda"><svg class="ico"><use href="#mark"/></svg>Fileman</button>
  <span id="date">Analisis lokal</span>
  <button class="motion" aria-label="Jeda animasi" title="Jeda animasi"><svg class="ico"><use href="#pause"/></svg></button>
  <button id="help"><svg class="ico"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Panduan</button>
@@ -21,36 +26,35 @@
    <defs><linearGradient id="ribbon"><stop stop-color="#18ccfc"/><stop offset=".5" stop-color="#6344f5"/><stop offset="1" stop-color="#ae48ff"/></linearGradient></defs>
    <g id="rays"></g>
   </svg>
-  <svg class="art" viewBox="0 0 240 174" aria-hidden="true">
-   <defs>
-    <linearGradient id="case" x2=".5" y2="1"><stop stop-color="#657693"/><stop offset=".2" stop-color="#2d364c"/><stop offset="1" stop-color="#0e101a"/></linearGradient>
-    <linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#8197c2" stop-opacity=".96"/><stop offset=".24" stop-color="#374260" stop-opacity=".96"/><stop offset=".91" stop-color="#131828"/><stop offset="1" stop-color="#222642"/></linearGradient>
-    <linearGradient id="edge"><stop stop-color="#8199b9"/><stop offset=".35" stop-color="#d3f3ff"/><stop offset="1" stop-color="#7b70ce"/></linearGradient>
-    <linearGradient id="paper" x2=".7" y2="1"><stop stop-color="#fafafa"/><stop offset=".6" stop-color="#a4b2d8"/><stop offset="1" stop-color="#545c93"/></linearGradient>
-   </defs>
-   <g transform="rotate(-6 120 90)">
-    <path d="M42 129V43q0-12 12-12h42q6 0 10 5l8 10h69q12 0 12 12v74q0 11-11 11H54q-12 0-12-14Z" fill="url(#case)" stroke="url(#edge)"/>
-    <rect x="66" y="41" width="111" height="84" fill="#6d7eaa" stroke="#c9d9ff" rx="6" transform="rotate(15 120 90)"/>
-    <rect x="62" y="44" width="109" height="81" fill="url(#paper)" rx="6" transform="rotate(-4 120 90)"/>
-    <rect x="69" y="54" width="115" height="74" fill="url(#paper)" rx="5" transform="rotate(5 120 90)"/>
-    <path d="M42 133 52 82q2-10 12-10h55l13-9h67q11 0 9 11l-12 59q-2 11-14 11H55q-15 0-13-11Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.3"/>
-    <path d="M63 129h24m5 0h4" stroke="#c2ceec" stroke-width="2" stroke-linecap="round"/>
-   </g>
-  </svg>
-  <h1 class="ace-headline" id="welcomeTitle">Mulai dari satu folder</h1>
-  <p>Temukan duplikat, bandingkan salinan, dan pilih file yang ingin Anda simpan.</p>
-  <div class="startActions">
-   <button class="ace-moving" id="startScan"><span><svg class="ico"><use href="#folderIcon"/></svg>Pilih folder<svg class="ico"><use href="#arrow"/></svg></span></button>
-   <button id="resume" hidden>Buka indeks HDD</button>
+  <div class="pitch">
+   <h1 id="welcomeTitle">Temukan <br>Duplikasi File <br><span>Lintas Folder</span></h1>
+   <div class="startActions">
+    <button class="ace-moving" id="startScan"><span><svg class="ico"><use href="#folderIcon"/></svg>Pilih folder<svg class="ico"><use href="#arrow"/></svg></span></button>
+    <button id="resume" hidden>Buka indeks HDD</button>
+   </div>
+   <label class="verifyChoice"><input type="checkbox" checked id="startVerify">Verifikasi SHA-256</label>
   </div>
-  <label class="verifyChoice"><input type="checkbox" checked id="startVerify">Verifikasi duplikat dengan SHA-256</label>
+  <button id="mascot" aria-label="Pilih folder bersama Fileman" title="Pilih folder"><img src="@@HERO@@" alt="Fileman terbang menangkap folder" draggable="false"></button>
  </div>
- <ol class="steps">
-  <li class="ace-card"><div><svg class="ico"><use href="#folderIcon"/></svg>01</div><h3>Pilih folder</h3><p>Pilih folder di Mac atau disk eksternal. Subfolder juga ikut dipindai.</p></li>
-  <li class="ace-card"><div><svg class="ico"><use href="#reviewIcon"/></svg>02</div><h3>Bandingkan file</h3><p>Buka lokasi dengan Finder atau lihat isi lewat Preview. Tentukan salinan yang ingin disimpan.</p></li>
-  <li class="ace-card"><div><svg class="ico"><use href="#cleanIcon"/></svg>03</div><h3>Pindahkan ke Sampah</h3><p>Centang file, periksa daftar Hapus dan Simpan, lalu konfirmasi jumlahnya.</p></li>
- </ol>
- <p class="local"><svg class="ico"><use href="#shield"/></svg>Diproses di Mac Anda. Pemindaian tidak mengubah file.</p>
+ <div class="shortcuts">
+  <button id="goFiles"><svg class="ico"><use href="#docs"/></svg>Semua file<svg class="ico"><use href="#arrow"/></svg></button>
+  <button id="goMedia"><svg class="ico"><use href="#imageIcon"/></svg>Set media<svg class="ico"><use href="#arrow"/></svg></button>
+  <button id="goModules"><svg class="ico"><use href="#cube"/></svg>node_modules<svg class="ico"><use href="#arrow"/></svg></button>
+ </div>
+ <p class="local"><svg class="ico"><use href="#shield"/></svg>Diproses di Mac Anda</p>
+</section>
+<section id="projects" hidden>
+ <div class="row">
+  <button id="moduleBack"><svg class="ico"><use href="#arrow"/></svg>Kembali</button>
+  <button id="changeProjects"><svg class="ico"><use href="#folderIcon"/></svg>Pilih folder proyek</button>
+ </div>
+ <div class="moduleHead"><svg class="ico"><use href="#cube"/></svg><h1>node_modules</h1></div>
+ <p id="moduleStats"></p>
+ <div class="row" id="moduleBar">
+  <label><input type="checkbox" id="moduleAll">Pilih semua kandidat</label>
+  <button id="cleanModules"><svg class="ico"><use href="#cleanIcon"/></svg><span></span></button>
+ </div>
+ <div id="moduleList"></div>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
  <form method="dialog"><h2 id="guideTitle">Panduan singkat</h2><button aria-label="Tutup panduan" autofocus>✕</button></form>
@@ -59,6 +63,7 @@
   <li><strong>Tentukan file yang dihapus</strong><p>Di Duplikat, pilih Salinan atau Acuan simpan. Jika acuan dihapus, salinan di baris pilihan dipertahankan. Periksa keduanya di Finder atau Preview.</p></li>
   <li><strong>Centang file</strong><p>Kotak di kepala tabel memilih satu halaman. Pilihan bertahan saat pindah halaman. Mengubah filter membatalkan pilihan. Hapus semua di kategori mencakup semua halaman yang cocok.</p></li>
   <li><strong>Periksa set media</strong><p>Efek (.AAE) menyimpan informasi edit. Enhanced (IMG_E) adalah hasil edit. Original (IMG_) bisa mencakup video Live Photo. Periksa setiap pasangan sebelum memilih.</p></li>
+  <li><strong>node_modules</strong><p>Pilih satu atau beberapa folder proyek. Fileman memisahkan dependensi dari daftar file biasa. Cek proyek sebelum membersihkan. Pasang ulang dependensi untuk menjalankannya lagi.</p></li>
   <li><strong>Konfirmasi dan periksa kembali</strong><p>Periksa jalur Hapus dan Simpan. Ketik jumlah file jika diminta. Untuk memulihkan, buka Sampah di Finder, pilih Kembalikan, lalu pindai ulang.</p></li>
  </ol>
  <form method="dialog"><button>Mengerti</button></form>
